@@ -36,11 +36,13 @@ export interface TestContext {
 }
 
 /** Boots a full stack: in-memory replica set (real transactions), Redis mock, HTTP + Socket.io. */
-export async function startStack(): Promise<TestContext> {
+/** `redisUrl` defaults to the in-process mock; pass a real server (its own DB index) to test against Redis itself. */
+export async function startStack({ redisUrl = 'memory://' }: { redisUrl?: string } = {}): Promise<TestContext> {
   const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
   await connectDB(replSet.getUri('fixtrack_test'));
-  await connectRedis('memory://');
-  await getRedis()?.flushall();
+  await connectRedis(redisUrl);
+  if (redisUrl !== 'memory://' && !getRedis()) throw new Error(`Redis at ${redisUrl} is not reachable`);
+  await getRedis()?.flushdb(); // only the selected DB, never a whole real server
   await seedDatabase({ reset: true });
 
   const app = createApp();

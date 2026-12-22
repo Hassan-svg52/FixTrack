@@ -54,6 +54,15 @@ jobs:
     name: Server unit + integration tests (coverage)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A real Redis 7 for tests/integration/redis-real.test.ts (cache, rate limiting, logout denylist).
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      REDIS_TEST_URL: redis://localhost:6379/15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,6 +78,8 @@ jobs:
       - run: npm ci
       - name: Unit tests
         run: npm run test:unit -w server
+      - name: Real Redis tests (cache, rate limit, logout denylist)
+        run: npm run test:redis
       - name: Unit + integration tests with coverage (thresholds enforced)
         run: npm run test:coverage -w server
       - name: Coverage summary

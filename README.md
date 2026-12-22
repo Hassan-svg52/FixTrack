@@ -369,6 +369,7 @@ Full guide, results and coverage notes: **[docs/testing/TESTING.md](docs/testing
 npm test                 # 502 Vitest tests (server unit + integration, client unit + component)
 npm run test:coverage    # same, with coverage thresholds
 npm run test:api         # Postman collection (85 requests, 314 assertions) via Newman
+npm run test:redis       # the Redis cache, rate limit and logout checks against the real Redis (app running)
 npm run test:e2e         # Playwright, 23 tests across customer, mechanic and admin
 ```
 

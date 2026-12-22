@@ -5,6 +5,7 @@ This covers Assignment 4, Q1 (CLO-04): web application and API testing.
 FixTrack is tested in five layers. None of them touch your development or production data:
 
 - Server tests run against an **in-memory MongoDB replica set** (database `fixtrack_test`) and a Redis mock.
+- `npm run test:redis` repeats the Redis checks against a **real Redis server** (DB 15 only). CI runs it on a Redis 7 service.
 - The Postman and Playwright runs each start their **own throwaway API** on a separate port.
 
 | Layer | Tool | Where | Result |
@@ -14,9 +15,10 @@ FixTrack is tested in five layers. None of them touch your development or produc
 | 2. Integration (API) | Vitest + Supertest + mongodb-memory-server | `server/tests/integration/` | 266 tests, 6 files ✅ |
 | 3. API contract | OpenAPI 3.1 + Swagger UI, Postman + Newman | `docs/api/`, `postman/` | 85 requests, 314 assertions, 0 failures ✅ |
 | 4. End-to-end | Playwright (Chromium, desktop and 360 px mobile) | `e2e/` | 23 tests ✅ (also passes while the real app is running on :5173) |
+| Redis (real server) | Vitest + Supertest + Redis 5/7 | `server/tests/integration/redis-real.test.ts` | 5 tests ✅ (cache hit + TTL, invalidation, rate limit, logout denylist, health) |
 | 5. Coverage & CI | @vitest/coverage-v8, GitHub Actions | `.github/workflows/ci.yml` | thresholds enforced ✅ |
 
-Grand total: **502 Vitest tests (395 server + 107 client), 85 Postman requests (314 assertions) and 23 Playwright tests, all passing.** Last full run: 22 Dec 2026, Node 24.24, Windows 11. Logs and screenshots of that run are in [`evidence/`](evidence/).
+Grand total: **502 Vitest tests (395 server + 107 client), 85 Postman requests (314 assertions) and 23 Playwright tests, all passing.** Last full run: 22 Dec 2026, Node 24.24, Windows 11. Logs and screenshots of that run are in [`evidence/`](evidence/). The test cases, one per row with input, expected result and the test that runs it, are in [TEST-CASES.md](TEST-CASES.md).
 
 ---
 
@@ -100,6 +102,23 @@ Each file boots the **real Express app** with Supertest. It connects to a fresh 
 | `job-lifecycle.test.ts` | 24 | Full job card flow (check-in → … → closed) with every precondition; estimates and add-on estimates; approval |
 | `operations-analytics.test.ts` | 21 | Transactional stock deduction and oversell prevention; invoices, deposits, partial payments, PDF; notifications; analytics against raw aggregates; cache invalidation |
 | `seed.test.ts` | 5 | Seed data spans every job stage; re-running is idempotent; no plaintext passwords; the status audit log is immutable; duplicate plates rejected regardless of formatting |
+
+---
+
+### Redis: cache, rate limiting and logout (`redis-real.test.ts`)
+
+The app uses Redis for three things:
+
+| Feature | Keys | What the test proves against a real Redis server |
+|---|---|---|
+| Cache-aside for analytics, inventory, categories, workload, vehicles | `c:<namespace>:v<n>:<key>` with a TTL | The key is written with a TTL; when the stored value is changed in Redis, the API returns the changed value, so the response really comes from Redis |
+| Cache invalidation | `nsv:<namespace>` (version counter) | Creating a category bumps the version by 1, and the next read shows the new category |
+| Rate limiting | `rl:<name>:<ip>` | 4 requests with a limit of 3 give 200, 200, 200, 429; the counter is 4 and expires with the window |
+| Logout (token denylist) | `deny:<token id>` | After logout the key exists with a TTL no longer than the token's life, and the old token gets 401 `TOKEN_REVOKED` |
+
+If Redis is down the app keeps working (cache bypassed, limits in memory); the unit tests cover that path.
+
+Run it: start the app (`start.bat` or `npm run app`, which starts Redis on 127.0.0.1:6379), then `npm run test:redis`. It uses DB 15 and empties only that DB, so the app's cache in DB 0 is untouched (checked: 11 keys before and after). Measured on the running app: `GET /api/analytics/dashboard` took 0.312 s the first time and 0.011 s the second, from Redis.
 
 ---
 
@@ -263,7 +282,7 @@ CI runs on every push and every pull request. It uses Node 24 and `npm ci`, and 
 | Job | Steps |
 |---|---|
 | **quality** | Lint; typecheck (server, client, tests, e2e); production build; fails if `docs/api/openapi.json` or the Postman files are out of date with the code |
-| **server-tests** | Unit tests, then unit + integration with coverage (thresholds fail the job); coverage table in the job summary; `server-coverage` artifact (HTML, LCOV, JUnit) |
+| **server-tests** | Starts a **Redis 7** service; unit tests; `npm run test:redis` (real Redis); then unit + integration with coverage (thresholds fail the job); coverage table in the job summary; `server-coverage` artifact (HTML, LCOV, JUnit) |
 | **client-tests** | Vitest + RTL with coverage (thresholds enforced); summary table; `client-coverage` artifact |
 | **api-tests** | `npm run test:api` (Newman against an isolated API); `postman-report` artifact (JUnit + JSON) |
 | **e2e** | Installs Chromium, runs Playwright; `playwright-report` artifact (HTML report, traces, screenshots, videos) |
@@ -290,6 +309,7 @@ Take each screenshot from a terminal or browser that shows the command and its r
 | 9 | E2E run | `npm run test:e2e`: screenshot `23 passed` |
 | 10 | E2E report | `npm run test:e2e:report`: screenshot the HTML report, then open the repair journey and screenshot its steps |
 | 11 | E2E interactive (optional) | `npm run test:e2e:ui`: run `repair-journey.spec.ts` and screenshot the timeline with the browser view |
+| 11b | Redis | With the app running: `npm run test:redis` (screenshot `5 passed`), and `.tools\redis\redis-cli.exe keys "*"` (screenshot the cache keys) |
 | 12 | Lint, typecheck, build | `npm run lint && npm run typecheck && npm run build`: screenshot the clean output |
 | 13 | CI run | Push to GitHub. Under **Actions → CI → the run**, screenshot all jobs green and the dependency graph |
 | 14 | CI coverage summary | In the run, open the **server-tests** and **client-tests** jobs and screenshot the coverage tables in the summary |
@@ -317,5 +337,7 @@ From the run on 22 Dec 2026, with the real app (MongoDB + Redis) running at the 
 | `e2e-run.log`, `e2e-junit.xml`, `playwright-report.png` | `npm run test:e2e`: 23/23 passing, and the Playwright HTML report |
 | `e2e/pay-1-dashboard.png` … `e2e/pay-5-admin-settled.png` | Screens captured by `payment.spec.ts` during the run |
 | `app-login.png` | The running app's sign-in page |
+| `redis-real-run.log` | `npm run test:redis`: 5/5 passing against the real Redis server |
+| `redis-live.txt` | The running app's Redis: `PING`, version, the keys it wrote, a TTL, the health check, and the 0.312 s → 0.011 s timing |
 
 Still to capture yourself: the Postman **app** Runner (item 7) and the GitHub Actions run (items 13–15).

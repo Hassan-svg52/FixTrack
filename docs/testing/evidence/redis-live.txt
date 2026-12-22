@@ -1,0 +1,31 @@
+$ redis-cli ping
+PONG
+
+$ redis-cli info server
+redis_version:5.0.14.1
+tcp_port:6379
+
+$ redis-cli dbsize   (the running app, DB 0)
+11
+
+$ redis-cli keys "*"   (written by the app: c:=cache, rl:=rate limit, nsv:=cache version, deny:=logged-out token)
+fixtrack:c:analytics:6b28fa6b7e770685e409b4cb:v0:feedback
+fixtrack:c:analytics:6b28fa6b7e770685e409b4cb:v0:revenue:from=1795460400000&granularity=day&to=1798052399999
+fixtrack:c:analytics:6b28fa6b7e770685e409b4cb:v0:services:from=1795460400000&limit=8&to=1798052399999
+fixtrack:c:analytics:6b28fa6b7e770685e409b4cb:v0:status-snapshot
+fixtrack:c:analytics:6b28fa6b7e770685e409b4cb:v0:turnaround:from=1795460400000&to=1798052399999
+fixtrack:c:categories:6b28fa6b7e770685e409b4cb:v0:active
+fixtrack:c:inventory:6b28fa6b7e770685e409b4cb:v0:low-stock
+fixtrack:c:inventory:6b28fa6b7e770685e409b4cb:v0:top:from=2026-11-23T19:00:00.000Z&limit=8&to=2026-12-23T18:59:59.999Z
+fixtrack:c:workload:6b28fa6b7e770685e409b4cb:v0:active
+fixtrack:rl:api:::1
+fixtrack:rl:login:::1:admin@fixtrack.dev
+
+$ redis-cli ttl fixtrack:c:analytics:6b28fa6b7e770685e409b4cb:v0:feedback
+252
+
+# Same request twice (1st from MongoDB, 2nd from Redis), measured with curl:
+GET /api/analytics/dashboard  1st 0.312 s, 2nd 0.011 s
+
+$ curl http://localhost:5000/api/health
+{"status":"ok","uptimeSeconds":22652,"mongo":{"status":"connected","transactions":true},"redis":{"status":"connected"},"time":"2026-12-22T19:19:13.807Z"}
