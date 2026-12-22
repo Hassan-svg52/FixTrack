@@ -1,0 +1,240 @@
+
+> fixtrack@1.0.0 test:coverage
+> npm run test:coverage -w server && npm run test:coverage -w client
+
+
+> @fixtrack/server@1.0.0 test:coverage
+> node ../scripts/vitest.mjs run --coverage
+
+
+ RUN  v4.1.12 C:/Users/Hassan/FixTrack/server
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/scheduler-sms.test.ts (8 tests) 46ms
+ ✓ |unit| tests/unit/validators.test.ts (29 tests) 34ms
+ ✓ |unit| tests/unit/middleware.test.ts (20 tests) 21ms
+ ✓ |unit| tests/unit/cache-ratelimit-token.test.ts (12 tests) 116ms
+ ✓ |unit| tests/unit/money-invoice.test.ts (20 tests) 21ms
+ ✓ |unit| tests/unit/job-workflow.test.ts (13 tests) 9ms
+ ✓ |unit| tests/unit/dates-slots-helpers.test.ts (21 tests) 11ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |unit| tests/unit/openapi.test.ts (6 tests) 6ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/job-lifecycle.test.ts (24 tests) 3823ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/auth-vehicles-appointments.test.ts (21 tests) 3998ms
+     ✓ never overbooks a slot under concurrent requests (FR-3.2)  441ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/operations-analytics.test.ts (21 tests) 3442ms
+     ✓ deactivating a mechanic revokes their sessions immediately  544ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/api-contract.test.ts (183 tests) 3131ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/payments.test.ts (12 tests) 2679ms
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/seed.test.ts (5 tests) 2840ms
+
+ Test Files  14 passed (14)
+      Tests  395 passed (395)
+   Start at  18:04:37
+   Duration  32.39s (transform 2.25s, setup 377ms, import 17.07s, tests 20.18s, environment 1ms)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 86.05% ( 2104/2445 )
+Branches     : 70.13% ( 1019/1453 )
+Functions    : 88.72% ( 433/488 )
+Lines        : 90.54% ( 1857/2051 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   86.05 |    70.13 |   88.72 |   90.54 |                   
+ src               |   96.55 |    66.66 |     100 |     100 |                   
+  app.ts           |   96.55 |    66.66 |     100 |     100 | 22,52-62          
+ src/config        |   65.33 |    52.38 |   66.66 |   66.66 |                   
+  db.ts            |   83.33 |    57.14 |   71.42 |   93.33 | 24                
+  env.ts           |   73.33 |       50 |      75 |   78.57 | 67-69             
+  logger.ts        |     100 |       50 |     100 |     100 | 5-10              
+  redis.ts         |   53.65 |    52.38 |   57.14 |      50 | ...28-50,60,66,74 
+ src/controllers   |   83.79 |     40.9 |   78.04 |   87.11 |                   
+  ...controller.ts |   94.73 |      100 |   88.88 |     100 |                   
+  ...controller.ts |      85 |      100 |   66.66 |     100 |                   
+  ...controller.ts |   76.92 |       25 |      75 |    82.6 | 43,48-50          
+  ...controller.ts |   81.81 |      100 |      80 |   71.42 | 15-16             
+  ...controller.ts |   88.88 |      100 |      75 |     100 |                   
+  ...controller.ts |   95.23 |      100 |    87.5 |     100 |                   
+  ...controller.ts |   96.87 |       50 |   91.66 |     100 | 51                
+  ...controller.ts |     100 |    66.66 |     100 |     100 | 8-23              
+  ...controller.ts |   47.82 |    16.66 |   42.85 |   52.63 | 39-42,46-50       
+  ...controller.ts |   81.25 |      100 |   71.42 |   81.81 | 25-26             
+  ...controller.ts |   78.94 |        0 |   85.71 |      75 | 15-16,24-25       
+ src/docs          |   98.79 |    93.75 |   94.73 |   98.46 |                   
+  openapi.ts       |   98.78 |    93.75 |   94.73 |   98.43 | 122               
+ src/middleware    |   93.04 |    86.11 |   94.73 |      96 |                   
+  auth.ts          |   94.44 |    91.66 |     100 |   92.85 | 33                
+  error.ts         |   96.66 |       85 |     100 |     100 | 38-39,42,51       
+  rateLimit.ts     |   86.84 |       75 |      75 |   91.66 | 16-17,63          
+  requestId.ts     |     100 |     87.5 |     100 |     100 | 12                
+  sanitize.ts      |   93.75 |    95.45 |     100 |     100 | 9                 
+ src/models        |     100 |       75 |     100 |     100 |                   
+  Vehicle.ts       |     100 |       50 |     100 |     100 | 33                
+ src/routes        |     100 |       75 |     100 |     100 |                   
+  auth.routes.ts   |     100 |       75 |     100 |     100 | 10                
+ src/services      |   82.03 |    66.88 |   89.89 |   87.84 |                   
+  ...cs.service.ts |     100 |    63.63 |     100 |     100 | ...56-160,206-207 
+  ...nt.service.ts |   73.88 |       50 |    82.6 |   81.53 | ...88,301-321,368 
+  auth.service.ts  |   82.35 |    71.42 |      90 |   81.81 | 111-119           
+  cache.service.ts |      90 |    88.88 |     100 |   91.42 | 38,46,60          
+  email.service.ts |   88.46 |    61.11 |     100 |   86.36 | 32,36-37          
+  ...te.service.ts |   73.33 |    62.23 |      72 |   87.87 | ...96-299,305-309 
+  ...ck.service.ts |   61.11 |    57.14 |      50 |   61.53 | 35-49             
+  ...ry.service.ts |   78.94 |    64.78 |   84.21 |   86.84 | 40-48,67-71,144   
+  ...ce.service.ts |      90 |    69.42 |   96.29 |   93.33 | ...41-342,379-384 
+  ...rd.service.ts |   84.08 |     72.3 |   94.87 |   92.82 | ...25,412,440-449 
+  ...on.service.ts |   88.37 |    69.23 |     100 |   90.62 | 53-54,94          
+  ...nt.service.ts |   81.44 |       76 |     100 |   88.15 | ...13-114,144-145 
+  shop.service.ts  |   66.66 |    53.84 |   85.71 |   76.47 | 44-47             
+  ...ge.service.ts |   79.48 |    64.51 |   66.66 |   78.12 | 46-52,65,72       
+  token.service.ts |   83.33 |    78.57 |      80 |   89.18 | 58,65,104-105     
+  user.service.ts  |    74.5 |    58.97 |      80 |      75 | ...89,105,130-138 
+  ...le.service.ts |   80.48 |    66.66 |   91.66 |   82.08 | ...2,52,62-68,146 
+ src/sockets       |   86.27 |    67.85 |    90.9 |   95.23 |                   
+  emitter.ts       |   84.61 |       75 |     100 |   91.66 | 31                
+  index.ts         |   86.84 |    66.66 |      80 |   96.66 | 62                
+ src/utils         |      99 |    90.32 |     100 |     100 |                   
+  transaction.ts   |    87.5 |       50 |     100 |     100 | 14                
+  validate.ts      |     100 |       90 |     100 |     100 | 9,44              
+ src/validators    |   97.97 |     87.5 |     100 |     100 |                   
+  ...validators.ts |   83.33 |       50 |     100 |     100 | 10-11             
+  common.ts        |     100 |    85.71 |     100 |     100 | 33                
+-------------------|---------|----------|---------|---------|-------------------
+
+> @fixtrack/client@1.0.0 test:coverage
+> node ../scripts/vitest.mjs run --coverage
+
+
+ RUN  v4.1.12 C:/Users/Hassan/FixTrack/client
+      Coverage enabled with v8
+
+ ✓ tests/unit/api.test.ts (10 tests) 24ms
+ ✓ tests/unit/constants.test.ts (3 tests) 8ms
+ ✓ tests/unit/format-validation.test.ts (26 tests) 27ms
+ ✓ tests/components/InvoiceParts.test.tsx (7 tests) 281ms
+ ✓ tests/components/StatusStepper.test.tsx (5 tests) 339ms
+ ✓ tests/components/Guards.test.tsx (10 tests) 110ms
+ ✓ tests/components/ui.test.tsx (20 tests) 440ms
+ ✓ tests/components/TransitionPanel.test.tsx (8 tests) 939ms
+     ✓ posts the transition with the note and confirms with a toast  366ms
+ ✓ tests/components/LoginForm.test.tsx (5 tests) 1612ms
+     ✓ validates inline without calling the API  509ms
+     ✓ shows the server message when credentials are wrong  470ms
+     ✓ signs in and returns the user to the page they were sent away from  555ms
+ ✓ tests/components/LoginRedirect.test.tsx (2 tests) 1921ms
+     ✓ returns a user to the protected page they first asked for  768ms
+     ✓ takes a newly registered customer straight to adding a vehicle  1151ms
+ ✓ tests/components/EstimateEditor.test.tsx (11 tests) 2596ms
+     ✓ starts a new estimate with one labour line at the PKR default rate and one empty part line  304ms
+     ✓ rejects zero hours, fractional part units and an empty rate  305ms
+     ✓ prices a chosen part from inventory, flags low stock and totals the lines  404ms
+     ✓ posts a new estimate with the line items and notes, then closes  741ms
+
+ Test Files  11 passed (11)
+      Tests  107 passed (107)
+   Start at  18:05:12
+   Duration  8.30s (transform 1.54s, setup 4.50s, import 5.95s, tests 8.30s, environment 38.44s)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 21.55% ( 511/2371 )
+Branches     : 20.53% ( 494/2406 )
+Functions    : 16.82% ( 193/1147 )
+Lines        : 21.05% ( 411/1952 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   21.55 |    20.53 |   16.82 |   21.05 |                   
+ src               |       0 |        0 |       0 |       0 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 14-54             
+ ...ponents/charts |      65 |    59.67 |   55.55 |   66.66 |                   
+  Charts.tsx       |      65 |    59.67 |   55.55 |   66.66 | ...25-126,172-178 
+ ...components/job |   30.99 |     33.4 |   28.78 |   27.81 |                   
+  AssignPanel.tsx  |       0 |        0 |       0 |       0 | 13-80             
+  DviPanel.tsx     |       0 |        0 |       0 |       0 | 13-106            
+  ...ateEditor.tsx |   98.78 |     95.5 |     100 |   98.24 | 82                
+  ...atesPanel.tsx |       0 |        0 |       0 |       0 | 17-342            
+  ...backPanel.tsx |       0 |        0 |       0 |       0 | 14-52             
+  InvoicePanel.tsx |       0 |        0 |       0 |       0 | 18-162            
+  NotesPanel.tsx   |       0 |        0 |       0 |       0 | 16-54             
+  PhotosPanel.tsx  |       0 |        0 |       0 |       0 | 13-98             
+  ...usStepper.tsx |     100 |    97.29 |     100 |     100 | 19                
+  ...sTimeline.tsx |       0 |        0 |       0 |       0 | 5-12              
+  ...tionPanel.tsx |   94.28 |    86.79 |   85.71 |    93.1 | 77-83             
+ ...ponents/layout |    9.94 |     9.25 |    4.61 |    8.84 |                   
+  AppShell.tsx     |       0 |        0 |       0 |       0 | 50-232            
+  ...ndPalette.tsx |       0 |        0 |       0 |       0 | 29-156            
+  ...rBoundary.tsx |       0 |        0 |       0 |       0 | 9-31              
+  Guards.tsx       |   94.44 |    83.33 |     100 |     100 | 13,19-25          
+  Logo.tsx         |       0 |        0 |       0 |       0 | 4                 
+  ...ationBell.tsx |       0 |        0 |       0 |       0 | 15-90             
+  PublicLayout.tsx |       0 |        0 |       0 |       0 | 8-10              
+ src/components/ui |    63.3 |     58.6 |   55.76 |   63.63 |                   
+  Badge.tsx        |   66.66 |     12.5 |      50 |   66.66 | 33-48             
+  Button.tsx       |   66.66 |    81.81 |      50 |   66.66 | 23                
+  DataTable.tsx    |   57.89 |    69.44 |   64.28 |   58.82 | 61-62,85-96       
+  Field.tsx        |      80 |    89.65 |   66.66 |      80 | 59-62             
+  Modal.tsx        |   66.66 |    54.54 |     100 |   68.75 | 24-33             
+  Panel.tsx        |      20 |    33.33 |      20 |      20 | 22-51             
+  Segmented.tsx    |       0 |        0 |       0 |       0 | 5-13              
+  Stars.tsx        |       0 |        0 |       0 |       0 | 5-19              
+  States.tsx       |      90 |       75 |      80 |   85.71 | 8                 
+ src/context       |   32.25 |    25.49 |   31.11 |   33.65 |                   
+  AuthContext.tsx  |   48.88 |    16.66 |      50 |    47.5 | ...48,61-68,84-86 
+  ...etContext.tsx |       0 |        0 |       0 |       0 | 14-93             
+  ToastContext.tsx |   69.23 |       55 |      50 |   94.11 | 60                
+ src/hooks         |   89.47 |    85.71 |   83.33 |    87.5 |                   
+  useForm.ts       |     100 |    85.71 |     100 |     100 | 26,52             
+  useShop.ts       |       0 |      100 |       0 |       0 | 12-17             
+ src/lib           |   77.57 |    79.16 |   76.31 |   77.37 |                   
+  api.ts           |   70.58 |    75.43 |   68.42 |   71.42 | 25,99,101-126     
+  format.ts        |     100 |    95.65 |     100 |     100 | 28,43             
+  payments.ts      |       0 |        0 |       0 |       0 | 4-23              
+  queryClient.ts   |      50 |        0 |       0 |      50 | 9                 
+ src/pages/admin   |       0 |        0 |       0 |       0 |                   
+  ...Dashboard.tsx |       0 |        0 |       0 |       0 | 18-207            
+  ...merDetail.tsx |       0 |        0 |       0 |       0 | 21-85             
+  Customers.tsx    |       0 |        0 |       0 |       0 | 21-123            
+  FeedbackPage.tsx |       0 |        0 |       0 |       0 | 23-94             
+  Mechanics.tsx    |       0 |        0 |       0 |       0 | 26-182            
+  NewJob.tsx       |       0 |        0 |       0 |       0 | 30-356            
+  Settings.tsx     |       0 |        0 |       0 |       0 | 20-259            
+ ...pages/customer |       0 |        0 |       0 |       0 |                   
+  ...pointment.tsx |       0 |        0 |       0 |       0 | 20-196            
+  ...Dashboard.tsx |       0 |        0 |       0 |       0 | 15-171            
+  PayInvoice.tsx   |       0 |        0 |       0 |       0 | 24-421            
+  VehicleForm.tsx  |       0 |        0 |       0 |       0 | 12-107            
+  ...leHistory.tsx |       0 |        0 |       0 |       0 | 15-86             
+  Vehicles.tsx     |       0 |        0 |       0 |       0 | 16-96             
+ ...pages/mechanic |       0 |        0 |       0 |       0 |                   
+  ...anicQueue.tsx |       0 |        0 |       0 |       0 | 16-120            
+ src/pages/public  |   51.13 |    31.46 |    53.7 |   47.88 |                   
+  ...tPassword.tsx |       0 |        0 |       0 |       0 | 12-37             
+  Landing.tsx      |       0 |        0 |       0 |       0 | 10-176            
+  NotFound.tsx     |       0 |      100 |       0 |       0 | 5                 
+  Register.tsx     |     100 |    58.33 |     100 |     100 | 19-23,50          
+  ...tPassword.tsx |       0 |        0 |       0 |       0 | 13-55             
+ src/pages/shared  |       0 |        0 |       0 |       0 |                   
+  ...mentsPage.tsx |       0 |        0 |       0 |       0 | 24-241            
+  Inventory.tsx    |       0 |        0 |       0 |       0 | 25-163            
+  ...iceDetail.tsx |       0 |        0 |       0 |       0 | 26-176            
+  InvoicesPage.tsx |       0 |        0 |       0 |       0 | 25-165            
+  ...etailPage.tsx |       0 |        0 |       0 |       0 | 31-224            
+  JobsList.tsx     |       0 |        0 |       0 |       0 | 22-165            
+  ...tionsPage.tsx |       0 |        0 |       0 |       0 | 19-64             
+  PartDetail.tsx   |       0 |        0 |       0 |       0 | 16-124            
+  PartDialogs.tsx  |       0 |        0 |       0 |       0 | 13-205            
+  ProfilePage.tsx  |       0 |        0 |       0 |       0 | 15-108            
+-------------------|---------|----------|---------|---------|-------------------

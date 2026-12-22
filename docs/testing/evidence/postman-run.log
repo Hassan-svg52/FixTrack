@@ -1,0 +1,615 @@
+
+> fixtrack@1.0.0 test:api
+> node scripts/run-postman.mjs
+
+Starting an isolated API on port 5099 (in-memory MongoDB + Redis mock)…
+(node:17112) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[dev:memory] Seeded demo workshop: {"serviceCategories":8,"users":9,"vehicles":7,"inventoryParts":17,"jobCards":15,"statusLogs":92,"estimates":15,"stockMovements":18,"invoices":8,"feedback":7,"appointments":4,"notifications":6}
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+API ready at http://127.0.0.1:5099. Running the collection…
+
+newman
+
+FixTrack API
+
+□ 00 Health
+└ API is healthy (MongoDB + Redis)
+  GET http://127.0.0.1:5099/api/health [200 OK, 1.25kB, 16ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  status ok
+  √  MongoDB connected with transactions
+  √  Redis reported
+
+□ 01 Auth (FR-1)
+└ Login as admin
+  POST http://127.0.0.1:5099/api/auth/login [200 OK, 1.83kB, 248ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  returns a JWT and the admin profile
+  √  never returns the password hash
+  √  rate-limit headers present
+
+└ Login as mechanic
+  POST http://127.0.0.1:5099/api/auth/login [200 OK, 1.86kB, 242ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  role is mechanic
+
+└ Login as seeded customer
+  POST http://127.0.0.1:5099/api/auth/login [200 OK, 1.84kB, 243ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  role is customer
+
+└ Login with wrong password -> 401
+  POST http://127.0.0.1:5099/api/auth/login [401 Unauthorized, 1.36kB, 230ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 401
+  √  code INVALID_CREDENTIALS
+
+└ Login with unknown email -> same 401 (no account enumeration)
+  POST http://127.0.0.1:5099/api/auth/login [401 Unauthorized, 1.36kB, 66ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 401
+  √  same message as a wrong password
+
+└ Login with invalid email -> 422 field error
+  POST http://127.0.0.1:5099/api/auth/login [422 Unprocessable Entity, 1.41kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  fields.email and fields.password present
+
+└ Register a new customer -> 201
+  POST http://127.0.0.1:5099/api/auth/register [201 Created, 1.85kB, 252ms]
+  √  responds within 2 s (NFR-1)
+  √  status 201
+  √  creates a customer (never another role)
+  √  strips markup from the name (XSS)
+  √  no password hash in the response
+
+└ Register the same email again -> 409
+  POST http://127.0.0.1:5099/api/auth/register [409 Conflict, 1.39kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+  √  points at the email field
+
+└ Register with weak password and bad phone -> 422
+  POST http://127.0.0.1:5099/api/auth/register [422 Unprocessable Entity, 1.43kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  one message per invalid field
+
+└ Profile without a token -> 401
+  GET http://127.0.0.1:5099/api/auth/me [401 Unauthorized, 1.3kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 401
+  √  error code UNAUTHORIZED
+
+└ Profile with a tampered token -> 401
+  GET http://127.0.0.1:5099/api/auth/me [401 Unauthorized, 1.31kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 401
+  √  error code TOKEN_INVALID
+
+└ Profile of the new customer
+  GET http://127.0.0.1:5099/api/auth/me [200 OK, 1.42kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  is the registered user
+
+└ Update own phone
+  PATCH http://127.0.0.1:5099/api/auth/me [200 OK, 1.42kB, 13ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  phone updated
+
+└ Forgot password for an unknown email -> same 200
+  POST http://127.0.0.1:5099/api/auth/forgot-password [200 OK, 1.25kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  does not reveal whether the account exists
+
+□ 02 Role-based access (FR-1.3)
+└ Customer opens the admin dashboard -> 403
+  GET http://127.0.0.1:5099/api/analytics/dashboard [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Mechanic opens a job card -> 403
+  POST http://127.0.0.1:5099/api/jobs [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Customer lists all customers -> 403
+  GET http://127.0.0.1:5099/api/users/customers [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Mechanic lists inventory without cost prices
+  GET http://127.0.0.1:5099/api/inventory [200 OK, 7.71kB, 8ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  has parts
+  √  costPrice hidden from mechanics
+
+└ Admin lists mechanics with workload
+  GET http://127.0.0.1:5099/api/users/mechanics [200 OK, 2.15kB, 6ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  includes the demo mechanic with an open-job count
+
+□ 03 Vehicles (FR-2)
+└ Add a vehicle -> 201
+  POST http://127.0.0.1:5099/api/vehicles [201 Created, 1.63kB, 13ms]
+  √  responds within 2 s (NFR-1)
+  √  status 201
+  √  plate stored in upper case
+  √  owned by the new customer
+
+└ Same plate written differently -> 409
+  POST http://127.0.0.1:5099/api/vehicles [409 Conflict, 1.37kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+  √  points at plateNumber
+
+└ Vehicle with impossible year and negative mileage -> 422
+  POST http://127.0.0.1:5099/api/vehicles [422 Unprocessable Entity, 1.41kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  year and mileage flagged
+
+└ List own vehicles
+  GET http://127.0.0.1:5099/api/vehicles [200 OK, 1.65kB, 6ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  paginated list shape
+  √  only their one vehicle
+
+└ Another customer reads this vehicle -> 404 (row-level isolation)
+  GET http://127.0.0.1:5099/api/vehicles/6b2a75b518fafaa7ace60c82 [404 Not Found, 1.29kB, 5ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 404
+  √  error code NOT_FOUND
+
+└ Admin looks up the plate with history (FR-2.2)
+  GET http://127.0.0.1:5099/api/vehicles/lookup/PM-4755664 [200 OK, 1.72kB, 10ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  finds the vehicle
+  √  history is a list (empty for a new car)
+
+└ Malformed id -> 422
+  GET http://127.0.0.1:5099/api/vehicles/not-an-id [422 Unprocessable Entity, 1.35kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  fields.id
+
+□ 04 Appointments (FR-3)
+└ Public garage profile (no token)
+  GET http://127.0.0.1:5099/api/public/shop [200 OK, 3.01kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  has services, slots and working days
+  √  no personal data
+
+└ Slot availability for that day
+  GET http://127.0.0.1:5099/api/appointments/availability?date=2026-12-24 [200 OK, 1.48kB, 5ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  at least one slot is free
+
+└ Book a date in the past -> 422
+  POST http://127.0.0.1:5099/api/appointments [422 Unprocessable Entity, 1.38kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  fields.dateKey
+
+└ Book an appointment -> 201
+  POST http://127.0.0.1:5099/api/appointments [201 Created, 1.78kB, 33ms]
+  √  responds within 2 s (NFR-1)
+  √  status 201
+  √  pending until the garage confirms
+
+└ Book again for the same vehicle -> 409
+  POST http://127.0.0.1:5099/api/appointments [409 Conflict, 1.42kB, 6ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+
+└ Customer tries to confirm their own booking -> 403
+  PATCH http://127.0.0.1:5099/api/appointments/6b2a75b618fafaa7ace60c83/confirm [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Admin confirms the booking
+  PATCH http://127.0.0.1:5099/api/appointments/6b2a75b618fafaa7ace60c83/confirm [200 OK, 1.98kB, 18ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  confirmed
+
+└ Admin checks the car in -> job card (FR-3.4)
+  POST http://127.0.0.1:5099/api/appointments/6b2a75b618fafaa7ace60c83/convert [201 Created, 3.34kB, 25ms]
+  √  responds within 2 s (NFR-1)
+  √  status 201
+  √  RO number issued
+  √  starts at Received
+
+└ Check in the same booking twice -> 409
+  POST http://127.0.0.1:5099/api/appointments/6b2a75b618fafaa7ace60c83/convert [409 Conflict, 1.34kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+
+□ 05 Job card workflow (FR-4, FR-7)
+└ Admin opens the job card
+  GET http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86 [200 OK, 4.11kB, 8ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  received, with a DVI checklist
+  √  server lists the allowed next moves
+  √  one audit entry so far
+
+└ Skip straight to In Repair -> 409
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [409 Conflict, 1.4kB, 8ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+  √  error code INVALID_TRANSITION
+
+└ Unknown status value -> 422
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [422 Unprocessable Entity, 1.36kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  error code VALIDATION_ERROR
+
+└ Assign the mechanic (FR-7.1)
+  PUT http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/mechanics [200 OK, 3.37kB, 16ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+
+└ Customer tries to move their own job -> 403
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Mechanic records the diagnosis
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [200 OK, 3.37kB, 20ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  now Diagnosed
+
+└ Admin sets Estimate Sent by hand -> 409
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [409 Conflict, 1.35kB, 5ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+  √  error code ESTIMATE_DRIVEN
+
+└ Customer tracks their job (FR-5.3)
+  GET http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86 [200 OK, 4.52kB, 7ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  sees Diagnosed
+  √  cannot move it
+
+└ Another customer reads this job -> 404
+  GET http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86 [404 Not Found, 1.29kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 404
+  √  error code NOT_FOUND
+
+□ 06 Estimates & approval (FR-6)
+└ Labour line without a rate -> 422
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/estimates [422 Unprocessable Entity, 1.38kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  points at the exact line field
+
+└ Mechanic drafts the estimate -> 201
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/estimates [201 Created, 1.92kB, 18ms]
+  √  responds within 2 s (NFR-1)
+  √  status 201
+  √  starts as a draft
+  √  labour subtotal = 1.5 x 40 + 35
+  √  tax = subtotal x tax rate
+  √  total = subtotal + tax
+
+└ Customer cannot see the draft yet
+  GET http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/estimates [200 OK, 1.18kB, 5ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  drafts are hidden
+
+└ Mechanic sends the estimate (FR-6.2)
+  POST http://127.0.0.1:5099/api/estimates/6b2a75b718fafaa7ace60ce0/send [200 OK, 1.99kB, 38ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  marked sent
+
+└ Mechanic approves on the customer’s behalf -> 403
+  POST http://127.0.0.1:5099/api/estimates/6b2a75b718fafaa7ace60ce0/decision [403 Forbidden, 1.32kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Reject without a reason -> 422
+  POST http://127.0.0.1:5099/api/estimates/6b2a75b718fafaa7ace60ce0/decision [422 Unprocessable Entity, 1.4kB, 8ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+
+└ Customer approves the estimate (FR-6.3)
+  POST http://127.0.0.1:5099/api/estimates/6b2a75b718fafaa7ace60ce0/decision [200 OK, 2.07kB, 43ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  approved
+
+└ Edit an approved estimate -> 409
+  PUT http://127.0.0.1:5099/api/estimates/6b2a75b718fafaa7ace60ce0 [409 Conflict, 1.35kB, 7ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+
+└ Approval moved the job to Approved
+  GET http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86 [200 OK, 6.1kB, 7ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  job is Approved
+  √  audit log shows the customer approved
+
+□ 07 Repair, invoice & payment (FR-4, FR-9)
+└ Mechanic moves the job to in_repair
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [200 OK, 3.37kB, 26ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  now in_repair
+
+└ Mechanic moves the job to quality_check
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [200 OK, 3.37kB, 22ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  now quality_check
+
+└ Mechanic moves the job to ready_for_pickup
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [200 OK, 3.44kB, 29ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  now ready_for_pickup
+
+└ Mechanic tries to close the job -> 403
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [403 Forbidden, 1.32kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Admin delivers and closes the job
+  POST http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86/transition [200 OK, 3.51kB, 26ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  closed
+
+└ Customer sees the invoice on their job
+  GET http://127.0.0.1:5099/api/jobs/6b2a75b618fafaa7ace60c86 [200 OK, 8.41kB, 7ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  invoice generated on close
+  √  total matches the approved estimate
+  √  unpaid
+
+└ Customer downloads the PDF (FR-9.1)
+  GET http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/pdf [200 OK, 4.44kB, 21ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  is a PDF attachment
+  √  file starts with %PDF
+
+└ Another customer downloads it -> 404
+  GET http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/pdf [404 Not Found, 1.29kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 404
+  √  error code NOT_FOUND
+
+└ Customer records their own payment -> 403
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/payments [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Payment of zero -> 422
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/payments [422 Unprocessable Entity, 1.38kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  fields.amount
+
+└ Payment above the balance -> 422
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/payments [422 Unprocessable Entity, 1.4kB, 5ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  explains the overpayment
+
+└ Partial payment by card
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/payments [200 OK, 2.31kB, 27ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  partially paid
+
+└ Online payment mode
+  GET http://127.0.0.1:5099/api/payments/config [200 OK, 1.22kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  demo mode without Stripe keys
+
+└ Admin cannot pay online for a customer -> 403
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/checkout [403 Forbidden, 1.32kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 403
+  √  error code FORBIDDEN
+
+└ Another customer cannot check out this invoice -> 404
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/checkout [404 Not Found, 1.29kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 404
+  √  error code NOT_FOUND
+
+└ Online amount above the balance -> 422
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/checkout [422 Unprocessable Entity, 1.39kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  explains the limit
+
+└ Customer starts an online checkout
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/checkout [200 OK, 1.26kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  amount confirmed by the server
+
+└ Customer pays part online (demo mode)
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/checkout/demo [200 OK, 2.58kB, 30ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  recorded as an online card payment
+
+└ Final payment settles the invoice
+  POST http://127.0.0.1:5099/api/invoices/6b2a75b818fafaa7ace60dbd/payments [200 OK, 2.76kB, 15ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  paid with zero balance
+
+□ 08 Feedback & notifications (FR-10, FR-11)
+└ Rating out of range -> 422
+  POST http://127.0.0.1:5099/api/feedback [422 Unprocessable Entity, 1.37kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  fields.rating
+
+└ Customer rates the job -> 201
+  POST http://127.0.0.1:5099/api/feedback [201 Created, 1.55kB, 22ms]
+  √  responds within 2 s (NFR-1)
+  √  status 201
+  √  stored rating
+
+└ Rate the same job again -> 409
+  POST http://127.0.0.1:5099/api/feedback [409 Conflict, 1.31kB, 5ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 409
+  √  error code DUPLICATE
+
+└ Customer notifications
+  GET http://127.0.0.1:5099/api/notifications [200 OK, 6.76kB, 6ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  was told about the estimate and pickup
+  √  has unread items
+
+└ Mark all as read
+  POST http://127.0.0.1:5099/api/notifications/read [200 OK, 1.19kB, 11ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+  √  nothing unread
+
+□ 09 Edge cases & sign-out
+└ Unknown route -> JSON 404
+  GET http://127.0.0.1:5099/api/does-not-exist [404 Not Found, 1.31kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 404
+  √  error code ROUTE_NOT_FOUND
+
+└ Malformed JSON -> 400
+  POST http://127.0.0.1:5099/api/auth/login [400 Bad Request, 1.23kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 400
+  √  explains the problem
+
+└ Page size over the cap -> 422
+  GET http://127.0.0.1:5099/api/jobs?limit=500 [422 Unprocessable Entity, 1.38kB, 4ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422
+  √  fields.limit
+
+└ NoSQL operator injection in login -> 422
+  POST http://127.0.0.1:5099/api/auth/login [422 Unprocessable Entity, 1.4kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 422 (operators stripped, then rejected)
+
+└ Security headers present
+  GET http://127.0.0.1:5099/api/public/shop [200 OK, 3.01kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  nosniff
+  √  no X-Powered-By
+  √  request id echoed
+
+└ Sign out the new customer (FR-1.6)
+  POST http://127.0.0.1:5099/api/auth/logout [200 OK, 1.19kB, 3ms]
+  √  responds within 2 s (NFR-1)
+  √  status 200
+
+└ Old token after logout -> 401
+  GET http://127.0.0.1:5099/api/auth/me [401 Unauthorized, 1.32kB, 2ms]
+  √  responds within 2 s (NFR-1)
+  √  error envelope has message, code and requestId
+  √  status 401
+  √  error code TOKEN_REVOKED
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                85 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │               170 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 3 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               314 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 9.3s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 74.59kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 23ms [min: 2ms, max: 252ms, s.d.: 55ms] │
+└────────────────────────────────────────────────────────────────┘
+
+Newman: 85 requests, 314 assertions, 0 failures. Reports: reports/postman/

@@ -1,0 +1,34 @@
+
+> fixtrack@1.0.0 test:e2e
+> playwright test
+
+[WebServer] [dev:memory] Seeded demo workshop: {"serviceCategories":8,"users":9,"vehicles":7,"inventoryParts":17,"jobCards":15,"statusLogs":92,"estimates":15,"stockMovements":18,"invoices":8,"feedback":7,"appointments":4,"notifications":6}
+[WebServer] <claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+
+Running 23 tests using 3 workers
+
+  ok  2 [desktop-chromium] › e2e\auth.spec.ts:22:5 › Authentication and access (FR-1) › mechanic signs in through the form and lands on their own home (2.6s)
+  ok  1 [desktop-chromium] › e2e\auth.spec.ts:4:3 › Authentication and access (FR-1) › validates the sign-in form inline, then shows the server error (2.7s)
+  ok  3 [desktop-chromium] › e2e\auth.spec.ts:22:5 › Authentication and access (FR-1) › admin signs in through the form and lands on their own home (2.7s)
+  ok  4 [desktop-chromium] › e2e\auth.spec.ts:22:5 › Authentication and access (FR-1) › customer signs in through the form and lands on their own home (1.7s)
+  ok  5 [desktop-chromium] › e2e\auth.spec.ts:32:3 › Authentication and access (FR-1) › a visitor registers, adds their first vehicle and signs out (3.1s)
+  ok  7 [desktop-chromium] › e2e\auth.spec.ts:72:3 › Authentication and access (FR-1) › signed-out visitors are sent to sign in and returned afterwards (2.4s)
+  ok  6 [desktop-chromium] › e2e\auth.spec.ts:63:3 › Authentication and access (FR-1) › a customer cannot open admin pages, even by typing the URL (4.1s)
+  ok  8 [desktop-chromium] › e2e\auth.spec.ts:81:3 › Authentication and access (FR-1) › an expired session (mocked 401) signs the user out with an explanation (2.4s)
+  ok 10 [desktop-chromium] › e2e\booking.spec.ts:51:3 › Booking an appointment (FR-3) › the booking form explains what is missing (1.9s)
+  ok 11 [desktop-chromium] › e2e\mocked-states.spec.ts:11:3 › Admin dashboard with mocked API responses (FR-12) › shows exact revenue figures and an accessible table view (2.4s)
+  ok  9 [desktop-chromium] › e2e\booking.spec.ts:4:3 › Booking an appointment (FR-3) › customer books a slot, the garage confirms and checks the car in (7.0s)
+  ok 12 [desktop-chromium] › e2e\mocked-states.spec.ts:30:3 › Admin dashboard with mocked API responses (FR-12) › shows a retryable error when the API fails, then recovers (5.1s)
+  ok 13 [desktop-chromium] › e2e\mocked-states.spec.ts:46:1 › an offline network shows a clear message instead of a blank page (4.5s)
+  ok 14 [desktop-chromium] › e2e\mocked-states.spec.ts:53:1 › an empty list shows a helpful empty state (mocked) (1.4s)
+  ok 17 [desktop-chromium] › e2e\repair-journey.spec.ts:87:1 › the server refuses an illegal jump even if the UI is bypassed (FR-4.4) (1.6s)
+  ok 15 [desktop-chromium] › e2e\payment.spec.ts:14:1 › customer pays an invoice online in two parts; the admin sees it live (FR-9.2) (7.9s)
+  ok 18 [mobile-chromium] › e2e\mobile.spec.ts:11:3 › customer pages fit a 360 px screen (7.9s)
+  ok 16 [desktop-chromium] › e2e\repair-journey.spec.ts:19:1 › live repair journey across customer, mechanic and admin (FR-4/5/6/9) (11.2s)
+  ok 19 [mobile-chromium] › e2e\mobile.spec.ts:11:3 › mechanic pages fit a 360 px screen (4.2s)
+  ok 22 [mobile-chromium] › e2e\mobile.spec.ts:35:1 › the job page fits a phone and the menu drawer opens (2.2s)
+  ok 21 [mobile-chromium] › e2e\mobile.spec.ts:22:1 › the invoice and checkout pages fit a phone (FR-9.2) (4.2s)
+  ok 23 [mobile-chromium] › e2e\mobile.spec.ts:46:1 › the landing and sign-in pages fit a phone (2.9s)
+  ok 20 [mobile-chromium] › e2e\mobile.spec.ts:11:3 › admin pages fit a 360 px screen (8.7s)
+
+  23 passed (40.6s)

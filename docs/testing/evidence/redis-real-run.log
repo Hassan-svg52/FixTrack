@@ -1,0 +1,16 @@
+
+> fixtrack@1.0.0 test:redis
+> node scripts/test-redis.mjs
+
+Real Redis test against redis://127.0.0.1:6379/15
+
+ RUN  v4.1.12 C:/Users/Hassan/FixTrack/server
+
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+ ✓ |integration| tests/integration/redis-real.test.ts (5 tests) 8178ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:17:48
+   Duration  22.13s (transform 3.82s, setup 157ms, import 12.79s, tests 8.18s, environment 0ms)
+
