@@ -6,11 +6,14 @@ Real Redis test against redis://127.0.0.1:6379/15
 
  RUN  v4.1.12 C:/Users/Hassan/FixTrack/server
 
-<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
- ✓ |integration| tests/integration/redis-real.test.ts (5 tests) 8178ms
+ ✓ |integration| tests/integration/redis-real.test.ts > real Redis server > the API reports a live Redis connection, not the mock 3ms
+ ✓ |integration| tests/integration/redis-real.test.ts > real Redis server > caches the job-status snapshot in Redis with a TTL and serves the second request from it 20ms
+ ✓ |integration| tests/integration/redis-real.test.ts > real Redis server > a write bumps the namespace version, so the next read misses the old entry and goes to MongoDB 28ms
+ ✓ |integration| tests/integration/redis-real.test.ts > real Redis server > counts rate-limit hits in Redis, expires the window, and answers 429 past the limit 14ms
+ ✓ |integration| tests/integration/redis-real.test.ts > real Redis server > logout stores the token in the Redis denylist until it expires, and the token stops working 72ms
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  00:17:48
-   Duration  22.13s (transform 3.82s, setup 157ms, import 12.79s, tests 8.18s, environment 0ms)
+   Start at  01:16:39
+   Duration  5.81s (transform 584ms, setup 39ms, import 3.19s, tests 2.42s, environment 0ms)
 

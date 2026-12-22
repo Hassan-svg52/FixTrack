@@ -2,7 +2,7 @@
 
 These are representative test cases for CLO-04 Q1. Each one is automated, and the last column names the test that runs it. The full suites hold many more checks (502 Vitest tests, 85 Postman requests with 314 assertions, and 23 Playwright tests). See [TESTING.md](TESTING.md) for how to run them.
 
-Status is from the run on 22 Dec 2026 (logs in [`evidence/`](evidence/)).
+Status is from the run on 23 Dec 2026 (logs in [`evidence/`](evidence/)).
 
 Demo accounts (password `FixTrack@2026`): `admin@fixtrack.dev`, `imran@fixtrack.dev` (mechanic), `customer@fixtrack.dev`.
 
@@ -98,6 +98,6 @@ Every request also checks a response time under 2 s and, for errors, the `{ erro
 
 | ID | Check | Expected | Where | Status |
 |---|---|---|---|---|
-| CI-01 | Server coverage thresholds | ≥ 80 % statements / 65 % branches / 80 % functions / 80 % lines | 86.05 / 70.13 / 88.72 / 90.54 | Pass |
+| CI-01 | Server coverage thresholds | ≥ 80 % statements / 65 % branches / 80 % functions / 80 % lines | 86.1 / 70.31 / 88.75 / 90.57 | Pass |
 | CI-02 | Client coverage threshold | ≥ 18 % statements | 21.55 % | Pass |
 | CI-03 | GitHub Actions | Lint, typecheck, build, server tests (with a real Redis), client tests, Postman, Playwright all green before deploy | `.github/workflows/ci.yml` | Pass |

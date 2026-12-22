@@ -18,7 +18,7 @@ FixTrack is tested in five layers. None of them touch your development or produc
 | Redis (real server) | Vitest + Supertest + Redis 5/7 | `server/tests/integration/redis-real.test.ts` | 5 tests ✅ (cache hit + TTL, invalidation, rate limit, logout denylist, health) |
 | 5. Coverage & CI | @vitest/coverage-v8, GitHub Actions | `.github/workflows/ci.yml` | thresholds enforced ✅ |
 
-Grand total: **502 Vitest tests (395 server + 107 client), 85 Postman requests (314 assertions) and 23 Playwright tests, all passing.** Last full run: 22 Dec 2026, Node 24.24, Windows 11. Logs and screenshots of that run are in [`evidence/`](evidence/). The test cases, one per row with input, expected result and the test that runs it, are in [TEST-CASES.md](TEST-CASES.md).
+Grand total: **502 Vitest tests (395 server + 107 client), 85 Postman requests (314 assertions) and 23 Playwright tests, all passing.** Last full run: 23 Dec 2026, Node 24.24, Windows 11. Logs and screenshots of that run are in [`evidence/`](evidence/). The test cases, one per row with input, expected result and the test that runs it, are in [TEST-CASES.md](TEST-CASES.md). Redis, with its code, is written up in [REDIS.md](REDIS.md) (short Word version: [FixTrack-Redis.docx](FixTrack-Redis.docx)).
 
 ---
 
@@ -229,7 +229,7 @@ On failure, Playwright keeps a trace, a screenshot and a video under `reports/e2
 
 | Workspace | Statements | Branches | Functions | Lines | Thresholds (enforced) |
 |---|---:|---:|---:|---:|---|
-| Server (unit + integration) | **86.05 %** | **70.13 %** | **88.72 %** | **90.54 %** | 80 / 65 / 80 / 80 |
+| Server (unit + integration) | **86.1 %** | **70.31 %** | **88.75 %** | **90.57 %** | 80 / 65 / 80 / 80 |
 | Client (unit + component) | 21.55 % | 20.53 % | 16.82 % | 21.05 % | per folder: `lib/` 75 %, `hooks/` 80 %, `components/ui/` 55 % (statements) |
 
 Client coverage by folder: `src/components/invoice` 100 %, `src/hooks` 89 %, `src/lib` 78 %, `src/components/charts` 65 %, `src/components/ui` 63 %, `src/components/job` 31 % (statements). Screenshots: [`evidence/coverage-server.png`](evidence/coverage-server.png), [`evidence/coverage-client.png`](evidence/coverage-client.png).
@@ -339,5 +339,6 @@ From the run on 22 Dec 2026, with the real app (MongoDB + Redis) running at the 
 | `app-login.png` | The running app's sign-in page |
 | `redis-real-run.log` | `npm run test:redis`: 5/5 passing against the real Redis server |
 | `redis-live.txt` | The running app's Redis: `PING`, version, the keys it wrote, a TTL, the health check, and the 0.312 s → 0.011 s timing |
+| `terminal-1-server-tests.png` … `terminal-6-e2e.png`, `terminal-redis.png` | The terminal output of each command (`test:coverage`, `test:api`, `test:e2e`, `test:redis`), rendered from the real run of 23 Dec 2026. The Vite "ws proxy error" lines in the E2E output are a live-update socket closing when a test ends; no test failed |
 
 Still to capture yourself: the Postman **app** Runner (item 7) and the GitHub Actions run (items 13–15).

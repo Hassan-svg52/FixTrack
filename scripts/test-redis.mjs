@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const env = { ...process.env, REDIS_TEST_URL: process.env.REDIS_TEST_URL || 'redis://127.0.0.1:6379/15' };
 console.log(`Real Redis test against ${env.REDIS_TEST_URL}`);
-spawn(process.execPath, [join(here, 'vitest.mjs'), 'run', '--project', 'integration', 'tests/integration/redis-real.test.ts'], {
+spawn(process.execPath, [join(here, 'vitest.mjs'), 'run', '--project', 'integration', 'tests/integration/redis-real.test.ts', '--reporter=verbose'], {
   cwd: join(here, '..', 'server'),
   env,
   stdio: 'inherit',
