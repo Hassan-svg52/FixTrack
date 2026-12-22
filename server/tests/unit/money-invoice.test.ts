@@ -63,6 +63,10 @@ describe('formatMoney (PDF invoices)', () => {
   it('formats known currencies', () => {
     expect(formatMoney(1234.5, 'USD')).toBe('$1,234.50');
   });
+  it('prints Pakistani rupees as "Rs" without paisa (PDF invoices, emails)', () => {
+    expect(formatMoney(88160, 'PKR')).toMatch(/^Rs\s?88,160$/);
+    expect(formatMoney(14702.6, 'pkr')).toMatch(/^Rs\s?14,703$/);
+  });
   it('falls back gracefully for an invalid currency code', () => {
     expect(formatMoney(10, 'NOT-A-CURRENCY')).toBe('NOT-A-CURRENCY 10.00');
   });

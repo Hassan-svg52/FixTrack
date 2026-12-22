@@ -24,7 +24,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const lines = (fn) => {
   // Function body -> array of script lines (lets the scripts below be real, linted-looking JS).
   const src = fn.toString();
-  const body = src.slice(src.indexOf('{') + 1, src.lastIndexOf('}')).split('\n');
+  const body = src.slice(src.indexOf('{') + 1, src.lastIndexOf('}')).split(/\r?\n/); // CRLF checkouts on Windows
   while (body.length && !body[0].trim()) body.shift();
   while (body.length && !body[body.length - 1].trim()) body.pop();
   const indent = Math.min(...body.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));

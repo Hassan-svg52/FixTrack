@@ -1,0 +1,60 @@
+<testsuites id="" name="" tests="23" failures="0" skipped="0" errors="0" time="40.55235">
+<testsuite name="auth.spec.ts" timestamp="2026-12-22T13:03:25.112Z" hostname="desktop-chromium" tests="8" failures="0" skipped="0" time="21.725" errors="0">
+<testcase name="Authentication and access (FR-1) › validates the sign-in form inline, then shows the server error" classname="auth.spec.ts" time="2.719">
+</testcase>
+<testcase name="Authentication and access (FR-1) › admin signs in through the form and lands on their own home" classname="auth.spec.ts" time="2.691">
+</testcase>
+<testcase name="Authentication and access (FR-1) › mechanic signs in through the form and lands on their own home" classname="auth.spec.ts" time="2.6">
+</testcase>
+<testcase name="Authentication and access (FR-1) › customer signs in through the form and lands on their own home" classname="auth.spec.ts" time="1.693">
+</testcase>
+<testcase name="Authentication and access (FR-1) › a visitor registers, adds their first vehicle and signs out" classname="auth.spec.ts" time="3.108">
+</testcase>
+<testcase name="Authentication and access (FR-1) › a customer cannot open admin pages, even by typing the URL" classname="auth.spec.ts" time="4.102">
+</testcase>
+<testcase name="Authentication and access (FR-1) › signed-out visitors are sent to sign in and returned afterwards" classname="auth.spec.ts" time="2.439">
+</testcase>
+<testcase name="Authentication and access (FR-1) › an expired session (mocked 401) signs the user out with an explanation" classname="auth.spec.ts" time="2.373">
+</testcase>
+</testsuite>
+<testsuite name="booking.spec.ts" timestamp="2026-12-22T13:03:25.112Z" hostname="desktop-chromium" tests="2" failures="0" skipped="0" time="8.931" errors="0">
+<testcase name="Booking an appointment (FR-3) › customer books a slot, the garage confirms and checks the car in" classname="booking.spec.ts" time="7.029">
+</testcase>
+<testcase name="Booking an appointment (FR-3) › the booking form explains what is missing" classname="booking.spec.ts" time="1.902">
+</testcase>
+</testsuite>
+<testsuite name="mocked-states.spec.ts" timestamp="2026-12-22T13:03:25.112Z" hostname="desktop-chromium" tests="4" failures="0" skipped="0" time="13.437" errors="0">
+<testcase name="Admin dashboard with mocked API responses (FR-12) › shows exact revenue figures and an accessible table view" classname="mocked-states.spec.ts" time="2.378">
+</testcase>
+<testcase name="Admin dashboard with mocked API responses (FR-12) › shows a retryable error when the API fails, then recovers" classname="mocked-states.spec.ts" time="5.141">
+</testcase>
+<testcase name="an offline network shows a clear message instead of a blank page" classname="mocked-states.spec.ts" time="4.474">
+</testcase>
+<testcase name="an empty list shows a helpful empty state (mocked)" classname="mocked-states.spec.ts" time="1.444">
+</testcase>
+</testsuite>
+<testsuite name="payment.spec.ts" timestamp="2026-12-22T13:03:25.112Z" hostname="desktop-chromium" tests="1" failures="0" skipped="0" time="7.858" errors="0">
+<testcase name="customer pays an invoice online in two parts; the admin sees it live (FR-9.2)" classname="payment.spec.ts" time="7.858">
+</testcase>
+</testsuite>
+<testsuite name="repair-journey.spec.ts" timestamp="2026-12-22T13:03:25.112Z" hostname="desktop-chromium" tests="2" failures="0" skipped="0" time="12.852" errors="0">
+<testcase name="live repair journey across customer, mechanic and admin (FR-4/5/6/9)" classname="repair-journey.spec.ts" time="11.215">
+</testcase>
+<testcase name="the server refuses an illegal jump even if the UI is bypassed (FR-4.4)" classname="repair-journey.spec.ts" time="1.637">
+</testcase>
+</testsuite>
+<testsuite name="mobile.spec.ts" timestamp="2026-12-22T13:03:25.112Z" hostname="mobile-chromium" tests="6" failures="0" skipped="0" time="30.015" errors="0">
+<testcase name="customer pages fit a 360 px screen" classname="mobile.spec.ts" time="7.884">
+</testcase>
+<testcase name="mechanic pages fit a 360 px screen" classname="mobile.spec.ts" time="4.177">
+</testcase>
+<testcase name="admin pages fit a 360 px screen" classname="mobile.spec.ts" time="8.667">
+</testcase>
+<testcase name="the invoice and checkout pages fit a phone (FR-9.2)" classname="mobile.spec.ts" time="4.154">
+</testcase>
+<testcase name="the job page fits a phone and the menu drawer opens" classname="mobile.spec.ts" time="2.213">
+</testcase>
+<testcase name="the landing and sign-in pages fit a phone" classname="mobile.spec.ts" time="2.92">
+</testcase>
+</testsuite>
+</testsuites>

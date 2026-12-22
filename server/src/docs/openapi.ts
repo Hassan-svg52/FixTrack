@@ -92,7 +92,22 @@ function jsonSchema(schema: ZodType): Json {
     },
   }) as Json;
   delete s.$schema;
+  dropTimeDefaults(s);
   return s;
+}
+
+/**
+ * Date filters default to a window ending "now" (`default(() => new Date())`). Zod writes the moment the spec was
+ * generated into `default`, which made the committed spec change every day; describe the rolling default instead.
+ */
+function dropTimeDefaults(node: unknown): void {
+  if (!node || typeof node !== 'object') return;
+  const o = node as Record<string, unknown>;
+  if (typeof o.default === 'string' && o.format === 'date-time' && /^\d{4}-\d{2}-\d{2}T/.test(o.default)) {
+    delete o.default;
+    o.description ??= 'Optional. Defaults to a rolling window relative to the time of the request.';
+  }
+  for (const v of Object.values(o)) dropTimeDefaults(v);
 }
 
 /** Turns a Zod object schema into OpenAPI parameter objects. */

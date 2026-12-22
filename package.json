@@ -2,7 +2,7 @@
   "name": "fixtrack",
   "version": "1.0.0",
   "private": true,
-  "description": "FixTrack \u2014 Smart Garage Management & Real-Time Vehicle Service Tracking System",
+  "description": "FixTrack — Smart Garage Management & Real-Time Vehicle Service Tracking System",
   "workspaces": [
     "server",
     "client"
@@ -42,6 +42,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "concurrently": "^9.2.5",
-    "newman": "^6.2.3"
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
   }
 }

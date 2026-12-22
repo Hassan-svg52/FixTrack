@@ -19,6 +19,19 @@ describe('money formatting', () => {
     expect(money(1)).toMatch(/\$1\.00/); // empty falls back to USD
   });
 
+  it('shows Pakistani rupees as "Rs" without paisa, rounding to the nearest rupee', () => {
+    setCurrency('PKR');
+    expect(money(6500)).toMatch(/^Rs\s?6,500$/);
+    expect(money(14702.6)).toMatch(/^Rs\s?14,703$/);
+    expect(money(0.4)).toMatch(/^Rs\s?0$/);
+    expect(money(1250, 'pkr')).toMatch(/^Rs\s?1,250$/); // currency code is case-insensitive
+  });
+
+  it('abbreviates large rupee amounts in the Pakistani style', () => {
+    expect(compactMoney(950, 'PKR')).toMatch(/^Rs\s?950$/);
+    expect(compactMoney(1_250_000, 'PKR')).toMatch(/^Rs\s?1\.3M$/);
+  });
+
   it('falls back to a plain format for an invalid currency code', () => {
     expect(money(5, 'XX!')).toBe('XX! 5.00');
     expect(compactMoney(5, 'XX!')).toBe('XX! 5');

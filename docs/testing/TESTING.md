@@ -9,14 +9,14 @@ FixTrack is tested in five layers. None of them touch your development or produc
 
 | Layer | Tool | Where | Result |
 |---|---|---|---|
-| 1. Unit (backend) | Vitest | `server/tests/unit/` | 128 tests, 8 files ✅ |
-| 1. Unit / component (frontend) | Vitest + React Testing Library | `client/tests/` | 87 tests, 9 files ✅ |
-| 2. Integration (API) | Vitest + Supertest + mongodb-memory-server | `server/tests/integration/` | 244 tests, 5 files ✅ |
-| 3. API contract | OpenAPI 3.1 + Swagger UI, Postman + Newman | `docs/api/`, `postman/` | 79 requests, 293 assertions, 0 failures ✅ |
-| 4. End-to-end | Playwright (Chromium, desktop and 360 px mobile) | `e2e/` | 21 tests ✅ (also 63/63 with `--repeat-each=3`, no flakes) |
+| 1. Unit (backend) | Vitest | `server/tests/unit/` | 129 tests, 8 files ✅ |
+| 1. Unit / component (frontend) | Vitest + React Testing Library | `client/tests/` | 107 tests, 11 files ✅ |
+| 2. Integration (API) | Vitest + Supertest + mongodb-memory-server | `server/tests/integration/` | 266 tests, 6 files ✅ |
+| 3. API contract | OpenAPI 3.1 + Swagger UI, Postman + Newman | `docs/api/`, `postman/` | 85 requests, 314 assertions, 0 failures ✅ |
+| 4. End-to-end | Playwright (Chromium, desktop and 360 px mobile) | `e2e/` | 23 tests ✅ (also passes while the real app is running on :5173) |
 | 5. Coverage & CI | @vitest/coverage-v8, GitHub Actions | `.github/workflows/ci.yml` | thresholds enforced ✅ |
 
-Grand total: **459 Vitest tests, 79 Postman requests and 21 Playwright tests, all passing.**
+Grand total: **502 Vitest tests (395 server + 107 client), 85 Postman requests (314 assertions) and 23 Playwright tests, all passing.** Last full run: 22 Dec 2026, Node 24.24, Windows 11. Logs and screenshots of that run are in [`evidence/`](evidence/).
 
 ---
 
@@ -58,7 +58,7 @@ These test pure business logic with no database.
 | File | Tests | Covers |
 |---|---:|---|
 | `job-workflow.test.ts` | 13 | Job-card state machine: graph properties, the role × status transition matrix (`allowedTransitionsFor`), scoping, socket payloads |
-| `money-invoice.test.ts` | 19 | `round2`, estimate/invoice totals (tax, discounts, rounding), payment status (unpaid / partial / paid), money formatting, invoice scoping |
+| `money-invoice.test.ts` | 20 | `round2`, estimate/invoice totals (tax, discounts, rounding), payment status (unpaid / partial / paid), money formatting (incl. Pakistani rupees, "Rs 88,160"), invoice scoping |
 | `validators.test.ts` | 29 | Zod schemas: email, phone, password policy, plate, pagination limits, HTML stripping (`cleanText`); the auth, vehicle, job, estimate, appointment, payment and shop schemas |
 | `middleware.test.ts` | 20 | Error handler mapping (Zod → 422, cast error → 400, duplicate key → 409, Mongoose validation), 404, body sanitising, `authenticate`, `authorize`, request ids |
 | `cache-ratelimit-token.test.ts` | 12 | Redis cache read-through, invalidation, graceful degradation without Redis; rate limiter; JWT sign / verify / expiry / revocation |
@@ -72,7 +72,7 @@ These use jsdom and React Testing Library. `fetch` is stubbed; there is no backe
 
 | File | Tests | Covers |
 |---|---:|---|
-| `unit/format-validation.test.ts` | 24 | Money formatting (shop currency, invalid code fallback, abbreviations), dates and relative times, labels and initials, client-side email/phone/password rules that mirror the server |
+| `unit/format-validation.test.ts` | 26 | Money formatting (shop currency, PKR shown as "Rs 6,500" without paisa, invalid code fallback, abbreviations), dates and relative times, labels and initials, client-side email/phone/password rules that mirror the server |
 | `unit/api.test.ts` | 10 | API client: bearer token, query strings, error envelope → `ApiError` with field messages, network failures, 204, a 401 ends the session (but a failed login does not), raw server errors never shown to users |
 | `unit/constants.test.ts` | 3 | The client status flow matches the server's `JOB_FLOW` |
 | `components/StatusStepper.test.tsx` | 5 | Current stage with a plain-language hint; accessible state (not colour alone); timestamps after a failed QC; closed and cancelled jobs |
@@ -81,6 +81,8 @@ These use jsdom and React Testing Library. `fetch` is stubbed; there is no backe
 | `components/LoginRedirect.test.tsx` | 2 | Regression test: after sign-in the user lands on the page they asked for (see the bug note below) |
 | `components/TransitionPanel.test.tsx` | 8 | Offers only the moves the server allows this user; QC-failure and closing labels; nothing rendered for closed or cancelled jobs; a reason is required to cancel; posts the transition and confirms with a toast; shows the server's refusal |
 | `components/ui.test.tsx` | 20 | Field, Button, Badge, DataTable, QueryView (loading / error / empty), charts, the `useForm` hook |
+| `components/EstimateEditor.test.tsx` | 11 | New estimate defaults (labour at Rs 2,500/h); validation messages (missing labour text, no part, zero hours, fractional part units, empty rate, no lines); part pricing from inventory with low-stock hint; live subtotal; add/remove/switch lines; POST for a new or add-on estimate and PUT for a revision (exact request body); server field errors shown in place |
+| `components/InvoiceParts.test.tsx` | 7 | Balance meter (share paid, capped at 100 %); payment history newest first with method, source and reference; invoice totals with 16 % tax, deposit, payments and balance, hiding zero rows |
 
 ---
 
@@ -196,8 +198,9 @@ Your `npm run dev` servers on :5055 and :5173 are untouched.
 | `auth.spec.ts` | 8 | Inline form validation, then the server error; each role (customer, mechanic, admin) signs in and lands on its own home; a visitor registers, adds a first vehicle and signs out; a customer cannot open admin pages, even by typing the URL; a signed-out visitor is returned to the requested page after sign-in; an expired session (mocked 401) signs the user out with an explanation |
 | `booking.spec.ts` | 2 | A customer books a slot, the garage confirms it and checks the car in, creating a job card; the booking form explains what is missing |
 | `repair-journey.spec.ts` | 2 | Live multi-role journey: admin assigns, mechanic inspects and writes the estimate, customer approves, the repair progresses through QC, admin invoices and takes payment, and the customer's status stepper and invoice update; plus the server refusing an illegal status jump even when the UI is bypassed |
+| `payment.spec.ts` | 1 | A customer pays the balance online (demo checkout), sees the success page and the paid invoice; the admin sees it settled. Saves screenshots when `E2E_SHOTS=<folder>` is set |
 | `mocked-states.spec.ts` | 4 | Exact revenue figures from a patched response, with an accessible table view; a 500 error, then a working Retry; offline (aborted requests) shows a message, not a blank page; a mocked empty list shows the empty state |
-| `mobile.spec.ts` | 5 | 360 px phone: customer, mechanic and admin pages have no horizontal overflow; the job page fits and the menu drawer opens; the landing and sign-in pages fit |
+| `mobile.spec.ts` | 6 | 360 px phone: customer, mechanic and admin pages have no horizontal overflow; the job page fits and the menu drawer opens; the landing and sign-in pages fit |
 
 On failure, Playwright keeps a trace, a screenshot and a video under `reports/e2e/artifacts/`.
 
@@ -207,10 +210,10 @@ On failure, Playwright keeps a trace, a screenshot and a video under `reports/e2
 
 | Workspace | Statements | Branches | Functions | Lines | Thresholds (enforced) |
 |---|---:|---:|---:|---:|---|
-| Server (unit + integration) | **85.88 %** | **69.41 %** | **88.04 %** | **90.42 %** | 80 / 65 / 80 / 80 |
-| Client (unit + component) | 19.5 % | 17.8 % | 13.5 % | 19.7 % | per folder: `lib/` 75 %, `hooks/` 80 %, `components/ui/` 55 % (statements) |
+| Server (unit + integration) | **86.05 %** | **70.13 %** | **88.72 %** | **90.54 %** | 80 / 65 / 80 / 80 |
+| Client (unit + component) | 21.55 % | 20.53 % | 16.82 % | 21.05 % | per folder: `lib/` 75 %, `hooks/` 80 %, `components/ui/` 55 % (statements) |
 
-Client coverage by folder: `src/lib` ≈ 82 %, `src/hooks` ≈ 89 %, `src/components/ui` ≈ 62 %.
+Client coverage by folder: `src/components/invoice` 100 %, `src/hooks` 89 %, `src/lib` 78 %, `src/components/charts` 65 %, `src/components/ui` 63 %, `src/components/job` 31 % (statements). Screenshots: [`evidence/coverage-server.png`](evidence/coverage-server.png), [`evidence/coverage-client.png`](evidence/coverage-client.png).
 
 HTML reports are written to `server/coverage/index.html` and `client/coverage/index.html`. LCOV and `coverage-summary.json` are written alongside them.
 
@@ -276,15 +279,15 @@ Take each screenshot from a terminal or browser that shows the command and its r
 
 | # | Evidence | How to produce it |
 |---|---|---|
-| 1 | Backend unit tests | `npm run test:unit -w server`: screenshot the file list and `128 passed` |
-| 2 | Frontend unit/component tests | `npm run test -w client`: screenshot `87 passed` |
-| 3 | Integration tests | `npm run test:integration`: screenshot `244 passed` |
+| 1 | Backend unit tests | `npm run test:unit -w server`: screenshot the file list and `129 passed` |
+| 2 | Frontend unit/component tests | `npm run test -w client`: screenshot `107 passed` |
+| 3 | Integration tests | `npm run test:integration`: screenshot `266 passed` |
 | 4 | Coverage (terminal) | `npm run test:coverage`: screenshot both coverage tables |
 | 5 | Coverage (HTML) | `open server/coverage/index.html` and `open client/coverage/index.html`: screenshot the overview, and one file drilled into, such as `services/jobcard.service.ts` |
 | 6 | Swagger UI | With `npm run dev` running, open http://localhost:5055/api/docs. Screenshot the list of tags. Then log in through `POST /api/auth/login` → **Try it out**, click **Authorize**, run `GET /api/jobs`, and screenshot the 200 response |
-| 7 | Postman (GUI) | Terminal 1: `npm run api:sandbox`. In Postman, import `postman/FixTrack.postman_collection.json` and `postman/FixTrack.sandbox.postman_environment.json`, select the **FixTrack (sandbox)** environment, then **Run collection**. Screenshot the Runner summary (79 requests, all tests passing), one request's **Test Results** tab, and the environment variables |
-| 8 | Postman (CLI) | `npm run test:api`: screenshot the Newman summary table (`requests 79 / 0 failed`, `assertions 293 / 0 failed`) |
-| 9 | E2E run | `npm run test:e2e`: screenshot `21 passed` |
+| 7 | Postman (GUI) | Terminal 1: `npm run api:sandbox`. In Postman, import `postman/FixTrack.postman_collection.json` and `postman/FixTrack.sandbox.postman_environment.json`, select the **FixTrack (sandbox)** environment, then **Run collection**. Screenshot the Runner summary (85 requests, all tests passing), one request's **Test Results** tab, and the environment variables |
+| 8 | Postman (CLI) | `npm run test:api`: screenshot the Newman summary table (`requests 85 / 0 failed`, `assertions 314 / 0 failed`) |
+| 9 | E2E run | `npm run test:e2e`: screenshot `23 passed` |
 | 10 | E2E report | `npm run test:e2e:report`: screenshot the HTML report, then open the repair journey and screenshot its steps |
 | 11 | E2E interactive (optional) | `npm run test:e2e:ui`: run `repair-journey.spec.ts` and screenshot the timeline with the browser view |
 | 12 | Lint, typecheck, build | `npm run lint && npm run typecheck && npm run build`: screenshot the clean output |
@@ -295,7 +298,24 @@ Take each screenshot from a terminal or browser that shows the command and its r
 
 Reports written locally (all git-ignored):
 
-- `reports/postman/` (`junit.xml`, `summary.json`)
+- `reports/postman/` (`junit.xml`, `summary.json`, `report.html`: the Newman HTML report)
 - `reports/e2e/html/` and `reports/e2e/junit.xml`
 - `server/coverage/` and `client/coverage/`
 - `server/reports/junit.xml` and `client/reports/junit.xml`, written when `CI=true`
+
+### Evidence already captured (`docs/testing/evidence/`)
+
+From the run on 22 Dec 2026, with the real app (MongoDB + Redis) running at the same time:
+
+| File | What it shows |
+|---|---|
+| `coverage-run.log` | `npm run test:coverage`: server 395/395 and client 107/107 passing, both coverage tables, thresholds met |
+| `coverage-server.png`, `coverage-client.png` | The HTML coverage overviews |
+| `postman-run.log`, `postman-junit.xml` | `npm run test:api`: Newman, 85 requests, 314 assertions, 0 failures |
+| `postman-newman-report.html`, `postman-newman-report.png` | The Newman HTML report (login tokens replaced with `<jwt hidden>`) |
+| `swagger-ui.png`, `swagger-ui-try-it.png` | Swagger UI at `/api/docs`, and a live `POST /api/auth/login` executed from it (200, token hidden) |
+| `e2e-run.log`, `e2e-junit.xml`, `playwright-report.png` | `npm run test:e2e`: 23/23 passing, and the Playwright HTML report |
+| `e2e/pay-1-dashboard.png` … `e2e/pay-5-admin-settled.png` | Screens captured by `payment.spec.ts` during the run |
+| `app-login.png` | The running app's sign-in page |
+
+Still to capture yourself: the Postman **app** Runner (item 7) and the GitHub Actions run (items 13–15).

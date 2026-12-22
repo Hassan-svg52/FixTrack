@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="FixTrack API" tests="85" time="2.013">
+  <testsuite name="00 Health / API is healthy (MongoDB + Redis)" id="afa0723c-3a6c-43c2-87a8-faad7c592016" timestamp="2026-12-22T13:05:54.010Z" tests="5" failures="0" errors="0" time="0.016">
+    <testcase name="responds within 2 s (NFR-1)" time="0.016" classname="00HealthApiIsHealthyMongoDbRedis"/>
+    <testcase name="status 200" time="0.016" classname="00HealthApiIsHealthyMongoDbRedis"/>
+    <testcase name="status ok" time="0.016" classname="00HealthApiIsHealthyMongoDbRedis"/>
+    <testcase name="MongoDB connected with transactions" time="0.016" classname="00HealthApiIsHealthyMongoDbRedis"/>
+    <testcase name="Redis reported" time="0.016" classname="00HealthApiIsHealthyMongoDbRedis"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Login as admin" id="b1b28da9-bfeb-43d9-af6a-926a71e27178" timestamp="2026-12-22T13:05:54.010Z" tests="5" failures="0" errors="0" time="0.248">
+    <testcase name="responds within 2 s (NFR-1)" time="0.248" classname="01AuthFr1LoginAsAdmin"/>
+    <testcase name="status 200" time="0.248" classname="01AuthFr1LoginAsAdmin"/>
+    <testcase name="returns a JWT and the admin profile" time="0.248" classname="01AuthFr1LoginAsAdmin"/>
+    <testcase name="never returns the password hash" time="0.248" classname="01AuthFr1LoginAsAdmin"/>
+    <testcase name="rate-limit headers present" time="0.248" classname="01AuthFr1LoginAsAdmin"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Login as mechanic" id="2a6c09a9-c9e0-439e-82e5-7b8e58fcb3cb" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.242">
+    <testcase name="responds within 2 s (NFR-1)" time="0.242" classname="01AuthFr1LoginAsMechanic"/>
+    <testcase name="status 200" time="0.242" classname="01AuthFr1LoginAsMechanic"/>
+    <testcase name="role is mechanic" time="0.242" classname="01AuthFr1LoginAsMechanic"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Login as seeded customer" id="64748a4f-f3b8-478f-9dba-5a995c629aa0" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.243">
+    <testcase name="responds within 2 s (NFR-1)" time="0.243" classname="01AuthFr1LoginAsSeededCustomer"/>
+    <testcase name="status 200" time="0.243" classname="01AuthFr1LoginAsSeededCustomer"/>
+    <testcase name="role is customer" time="0.243" classname="01AuthFr1LoginAsSeededCustomer"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Login with wrong password -> 401" id="6c7fcf59-0b46-44fc-874d-327d39d9239c" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.230">
+    <testcase name="responds within 2 s (NFR-1)" time="0.230" classname="01AuthFr1LoginWithWrongPassword401"/>
+    <testcase name="error envelope has message, code and requestId" time="0.230" classname="01AuthFr1LoginWithWrongPassword401"/>
+    <testcase name="status 401" time="0.230" classname="01AuthFr1LoginWithWrongPassword401"/>
+    <testcase name="code INVALID_CREDENTIALS" time="0.230" classname="01AuthFr1LoginWithWrongPassword401"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Login with unknown email -> same 401 (no account enumeration)" id="e9a56092-13c8-4329-aec8-eae67bb244aa" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.066">
+    <testcase name="responds within 2 s (NFR-1)" time="0.066" classname="01AuthFr1LoginWithUnknownEmailSame401NoAccountEnumeration"/>
+    <testcase name="error envelope has message, code and requestId" time="0.066" classname="01AuthFr1LoginWithUnknownEmailSame401NoAccountEnumeration"/>
+    <testcase name="status 401" time="0.066" classname="01AuthFr1LoginWithUnknownEmailSame401NoAccountEnumeration"/>
+    <testcase name="same message as a wrong password" time="0.066" classname="01AuthFr1LoginWithUnknownEmailSame401NoAccountEnumeration"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Login with invalid email -> 422 field error" id="20093797-efed-4f5b-9044-0a75909fceac" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="01AuthFr1LoginWithInvalidEmail422FieldError"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="01AuthFr1LoginWithInvalidEmail422FieldError"/>
+    <testcase name="status 422" time="0.004" classname="01AuthFr1LoginWithInvalidEmail422FieldError"/>
+    <testcase name="fields.email and fields.password present" time="0.004" classname="01AuthFr1LoginWithInvalidEmail422FieldError"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Register a new customer -> 201" id="ca21621d-ef5c-4eef-8312-1fa1bf32202a" timestamp="2026-12-22T13:05:54.010Z" tests="5" failures="0" errors="0" time="0.252">
+    <testcase name="responds within 2 s (NFR-1)" time="0.252" classname="01AuthFr1RegisterANewCustomer201"/>
+    <testcase name="status 201" time="0.252" classname="01AuthFr1RegisterANewCustomer201"/>
+    <testcase name="creates a customer (never another role)" time="0.252" classname="01AuthFr1RegisterANewCustomer201"/>
+    <testcase name="strips markup from the name (XSS)" time="0.252" classname="01AuthFr1RegisterANewCustomer201"/>
+    <testcase name="no password hash in the response" time="0.252" classname="01AuthFr1RegisterANewCustomer201"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Register the same email again -> 409" id="f3c3f428-fab3-4f51-a65f-db7649a92410" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="01AuthFr1RegisterTheSameEmailAgain409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="01AuthFr1RegisterTheSameEmailAgain409"/>
+    <testcase name="status 409" time="0.004" classname="01AuthFr1RegisterTheSameEmailAgain409"/>
+    <testcase name="points at the email field" time="0.004" classname="01AuthFr1RegisterTheSameEmailAgain409"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Register with weak password and bad phone -> 422" id="7540effa-88af-4e35-8074-77b17931901b" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="01AuthFr1RegisterWithWeakPasswordAndBadPhone422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="01AuthFr1RegisterWithWeakPasswordAndBadPhone422"/>
+    <testcase name="status 422" time="0.003" classname="01AuthFr1RegisterWithWeakPasswordAndBadPhone422"/>
+    <testcase name="one message per invalid field" time="0.003" classname="01AuthFr1RegisterWithWeakPasswordAndBadPhone422"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Profile without a token -> 401" id="486273d1-3e84-44ee-a761-a40edeb39695" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="01AuthFr1ProfileWithoutAToken401"/>
+    <testcase name="error envelope has message, code and requestId" time="0.002" classname="01AuthFr1ProfileWithoutAToken401"/>
+    <testcase name="status 401" time="0.002" classname="01AuthFr1ProfileWithoutAToken401"/>
+    <testcase name="error code UNAUTHORIZED" time="0.002" classname="01AuthFr1ProfileWithoutAToken401"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Profile with a tampered token -> 401" id="e00c4a38-e566-4ec3-a697-9ef270a2f9d6" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="01AuthFr1ProfileWithATamperedToken401"/>
+    <testcase name="error envelope has message, code and requestId" time="0.002" classname="01AuthFr1ProfileWithATamperedToken401"/>
+    <testcase name="status 401" time="0.002" classname="01AuthFr1ProfileWithATamperedToken401"/>
+    <testcase name="error code TOKEN_INVALID" time="0.002" classname="01AuthFr1ProfileWithATamperedToken401"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Profile of the new customer" id="3a06e48d-cf0c-4857-8844-cf855e209a6a" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="01AuthFr1ProfileOfTheNewCustomer"/>
+    <testcase name="status 200" time="0.004" classname="01AuthFr1ProfileOfTheNewCustomer"/>
+    <testcase name="is the registered user" time="0.004" classname="01AuthFr1ProfileOfTheNewCustomer"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Update own phone" id="321a464f-87c6-4c5b-90a3-6c4ed8e59d06" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="responds within 2 s (NFR-1)" time="0.013" classname="01AuthFr1UpdateOwnPhone"/>
+    <testcase name="status 200" time="0.013" classname="01AuthFr1UpdateOwnPhone"/>
+    <testcase name="phone updated" time="0.013" classname="01AuthFr1UpdateOwnPhone"/>
+  </testsuite>
+  <testsuite name="01 Auth (FR-1) / Forgot password for an unknown email -> same 200" id="f999e048-8814-44b7-a05a-76b11abce8fd" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="01AuthFr1ForgotPasswordForAnUnknownEmailSame200"/>
+    <testcase name="status 200" time="0.004" classname="01AuthFr1ForgotPasswordForAnUnknownEmailSame200"/>
+    <testcase name="does not reveal whether the account exists" time="0.004" classname="01AuthFr1ForgotPasswordForAnUnknownEmailSame200"/>
+  </testsuite>
+  <testsuite name="02 Role-based access (FR-1.3) / Customer opens the admin dashboard -> 403" id="57e260cb-8721-43ef-84ed-bee4c826ed99" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="02RoleBasedAccessFr13CustomerOpensTheAdminDashboard403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="02RoleBasedAccessFr13CustomerOpensTheAdminDashboard403"/>
+    <testcase name="status 403" time="0.003" classname="02RoleBasedAccessFr13CustomerOpensTheAdminDashboard403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="02RoleBasedAccessFr13CustomerOpensTheAdminDashboard403"/>
+  </testsuite>
+  <testsuite name="02 Role-based access (FR-1.3) / Mechanic opens a job card -> 403" id="026e5cbc-80b5-48f3-83ed-bf8221dbef15" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="02RoleBasedAccessFr13MechanicOpensAJobCard403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="02RoleBasedAccessFr13MechanicOpensAJobCard403"/>
+    <testcase name="status 403" time="0.003" classname="02RoleBasedAccessFr13MechanicOpensAJobCard403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="02RoleBasedAccessFr13MechanicOpensAJobCard403"/>
+  </testsuite>
+  <testsuite name="02 Role-based access (FR-1.3) / Customer lists all customers -> 403" id="4ad5af61-8c83-41ad-b7dc-2495bd19a986" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="02RoleBasedAccessFr13CustomerListsAllCustomers403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="02RoleBasedAccessFr13CustomerListsAllCustomers403"/>
+    <testcase name="status 403" time="0.003" classname="02RoleBasedAccessFr13CustomerListsAllCustomers403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="02RoleBasedAccessFr13CustomerListsAllCustomers403"/>
+  </testsuite>
+  <testsuite name="02 Role-based access (FR-1.3) / Mechanic lists inventory without cost prices" id="a3cba9a7-6fca-408f-b8e5-c36498a29e18" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.008">
+    <testcase name="responds within 2 s (NFR-1)" time="0.008" classname="02RoleBasedAccessFr13MechanicListsInventoryWithoutCostPrices"/>
+    <testcase name="status 200" time="0.008" classname="02RoleBasedAccessFr13MechanicListsInventoryWithoutCostPrices"/>
+    <testcase name="has parts" time="0.008" classname="02RoleBasedAccessFr13MechanicListsInventoryWithoutCostPrices"/>
+    <testcase name="costPrice hidden from mechanics" time="0.008" classname="02RoleBasedAccessFr13MechanicListsInventoryWithoutCostPrices"/>
+  </testsuite>
+  <testsuite name="02 Role-based access (FR-1.3) / Admin lists mechanics with workload" id="b823a203-13af-4266-9f96-5b577d36a6be" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="responds within 2 s (NFR-1)" time="0.006" classname="02RoleBasedAccessFr13AdminListsMechanicsWithWorkload"/>
+    <testcase name="status 200" time="0.006" classname="02RoleBasedAccessFr13AdminListsMechanicsWithWorkload"/>
+    <testcase name="includes the demo mechanic with an open-job count" time="0.006" classname="02RoleBasedAccessFr13AdminListsMechanicsWithWorkload"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / Add a vehicle -> 201" id="6dce1a35-317e-4125-9d32-20cc8ceae6e8" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.013">
+    <testcase name="responds within 2 s (NFR-1)" time="0.013" classname="03VehiclesFr2AddAVehicle201"/>
+    <testcase name="status 201" time="0.013" classname="03VehiclesFr2AddAVehicle201"/>
+    <testcase name="plate stored in upper case" time="0.013" classname="03VehiclesFr2AddAVehicle201"/>
+    <testcase name="owned by the new customer" time="0.013" classname="03VehiclesFr2AddAVehicle201"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / Same plate written differently -> 409" id="42d467bb-07b1-4ad7-92c8-0c1672319791" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="03VehiclesFr2SamePlateWrittenDifferently409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="03VehiclesFr2SamePlateWrittenDifferently409"/>
+    <testcase name="status 409" time="0.004" classname="03VehiclesFr2SamePlateWrittenDifferently409"/>
+    <testcase name="points at plateNumber" time="0.004" classname="03VehiclesFr2SamePlateWrittenDifferently409"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / Vehicle with impossible year and negative mileage -> 422" id="7ca037c9-667e-419f-abe9-61cd99d564da" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="03VehiclesFr2VehicleWithImpossibleYearAndNegativeMileage422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="03VehiclesFr2VehicleWithImpossibleYearAndNegativeMileage422"/>
+    <testcase name="status 422" time="0.003" classname="03VehiclesFr2VehicleWithImpossibleYearAndNegativeMileage422"/>
+    <testcase name="year and mileage flagged" time="0.003" classname="03VehiclesFr2VehicleWithImpossibleYearAndNegativeMileage422"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / List own vehicles" id="5fb085e0-be45-4bab-9f9d-9bb6d9931213" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.006">
+    <testcase name="responds within 2 s (NFR-1)" time="0.006" classname="03VehiclesFr2ListOwnVehicles"/>
+    <testcase name="status 200" time="0.006" classname="03VehiclesFr2ListOwnVehicles"/>
+    <testcase name="paginated list shape" time="0.006" classname="03VehiclesFr2ListOwnVehicles"/>
+    <testcase name="only their one vehicle" time="0.006" classname="03VehiclesFr2ListOwnVehicles"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / Another customer reads this vehicle -> 404 (row-level isolation)" id="3a22fde7-427f-4440-895b-1fea194f75ae" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="responds within 2 s (NFR-1)" time="0.005" classname="03VehiclesFr2AnotherCustomerReadsThisVehicle404RowLevelIsolation"/>
+    <testcase name="error envelope has message, code and requestId" time="0.005" classname="03VehiclesFr2AnotherCustomerReadsThisVehicle404RowLevelIsolation"/>
+    <testcase name="status 404" time="0.005" classname="03VehiclesFr2AnotherCustomerReadsThisVehicle404RowLevelIsolation"/>
+    <testcase name="error code NOT_FOUND" time="0.005" classname="03VehiclesFr2AnotherCustomerReadsThisVehicle404RowLevelIsolation"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / Admin looks up the plate with history (FR-2.2)" id="deb0e931-06d7-4dd4-b6ac-e0d37868025d" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="responds within 2 s (NFR-1)" time="0.010" classname="03VehiclesFr2AdminLooksUpThePlateWithHistoryFr22"/>
+    <testcase name="status 200" time="0.010" classname="03VehiclesFr2AdminLooksUpThePlateWithHistoryFr22"/>
+    <testcase name="finds the vehicle" time="0.010" classname="03VehiclesFr2AdminLooksUpThePlateWithHistoryFr22"/>
+    <testcase name="history is a list (empty for a new car)" time="0.010" classname="03VehiclesFr2AdminLooksUpThePlateWithHistoryFr22"/>
+  </testsuite>
+  <testsuite name="03 Vehicles (FR-2) / Malformed id -> 422" id="8706abb4-fcd2-47c9-8113-470af4b7e6ed" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="03VehiclesFr2MalformedId422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="03VehiclesFr2MalformedId422"/>
+    <testcase name="status 422" time="0.003" classname="03VehiclesFr2MalformedId422"/>
+    <testcase name="fields.id" time="0.003" classname="03VehiclesFr2MalformedId422"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Public garage profile (no token)" id="fb51c75a-40b2-42fc-9a85-3b1da967a93c" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="04AppointmentsFr3PublicGarageProfileNoToken"/>
+    <testcase name="status 200" time="0.004" classname="04AppointmentsFr3PublicGarageProfileNoToken"/>
+    <testcase name="has services, slots and working days" time="0.004" classname="04AppointmentsFr3PublicGarageProfileNoToken"/>
+    <testcase name="no personal data" time="0.004" classname="04AppointmentsFr3PublicGarageProfileNoToken"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Slot availability for that day" id="639ba265-e139-4c02-992b-5edd62067731" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="responds within 2 s (NFR-1)" time="0.005" classname="04AppointmentsFr3SlotAvailabilityForThatDay"/>
+    <testcase name="status 200" time="0.005" classname="04AppointmentsFr3SlotAvailabilityForThatDay"/>
+    <testcase name="at least one slot is free" time="0.005" classname="04AppointmentsFr3SlotAvailabilityForThatDay"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Book a date in the past -> 422" id="654ed59e-c43c-46b9-878e-b3c82a364e27" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="04AppointmentsFr3BookADateInThePast422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="04AppointmentsFr3BookADateInThePast422"/>
+    <testcase name="status 422" time="0.004" classname="04AppointmentsFr3BookADateInThePast422"/>
+    <testcase name="fields.dateKey" time="0.004" classname="04AppointmentsFr3BookADateInThePast422"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Book an appointment -> 201" id="386a375e-3771-4ec4-ac7f-bd820e771481" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.033">
+    <testcase name="responds within 2 s (NFR-1)" time="0.033" classname="04AppointmentsFr3BookAnAppointment201"/>
+    <testcase name="status 201" time="0.033" classname="04AppointmentsFr3BookAnAppointment201"/>
+    <testcase name="pending until the garage confirms" time="0.033" classname="04AppointmentsFr3BookAnAppointment201"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Book again for the same vehicle -> 409" id="838069fc-63eb-4478-9e84-cb7f9b63302c" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="responds within 2 s (NFR-1)" time="0.006" classname="04AppointmentsFr3BookAgainForTheSameVehicle409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.006" classname="04AppointmentsFr3BookAgainForTheSameVehicle409"/>
+    <testcase name="status 409" time="0.006" classname="04AppointmentsFr3BookAgainForTheSameVehicle409"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Customer tries to confirm their own booking -> 403" id="c93327cc-08ed-4e77-a737-e9b21e451aac" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="04AppointmentsFr3CustomerTriesToConfirmTheirOwnBooking403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="04AppointmentsFr3CustomerTriesToConfirmTheirOwnBooking403"/>
+    <testcase name="status 403" time="0.003" classname="04AppointmentsFr3CustomerTriesToConfirmTheirOwnBooking403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="04AppointmentsFr3CustomerTriesToConfirmTheirOwnBooking403"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Admin confirms the booking" id="d5c67608-2061-489b-8ef1-532d24867d74" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="responds within 2 s (NFR-1)" time="0.018" classname="04AppointmentsFr3AdminConfirmsTheBooking"/>
+    <testcase name="status 200" time="0.018" classname="04AppointmentsFr3AdminConfirmsTheBooking"/>
+    <testcase name="confirmed" time="0.018" classname="04AppointmentsFr3AdminConfirmsTheBooking"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Admin checks the car in -> job card (FR-3.4)" id="e00d4085-ce37-4285-92f3-a430296b215f" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.025">
+    <testcase name="responds within 2 s (NFR-1)" time="0.025" classname="04AppointmentsFr3AdminChecksTheCarInJobCardFr34"/>
+    <testcase name="status 201" time="0.025" classname="04AppointmentsFr3AdminChecksTheCarInJobCardFr34"/>
+    <testcase name="RO number issued" time="0.025" classname="04AppointmentsFr3AdminChecksTheCarInJobCardFr34"/>
+    <testcase name="starts at Received" time="0.025" classname="04AppointmentsFr3AdminChecksTheCarInJobCardFr34"/>
+  </testsuite>
+  <testsuite name="04 Appointments (FR-3) / Check in the same booking twice -> 409" id="8e50af7e-61cf-4edb-9c13-beda650f2e3c" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="04AppointmentsFr3CheckInTheSameBookingTwice409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="04AppointmentsFr3CheckInTheSameBookingTwice409"/>
+    <testcase name="status 409" time="0.004" classname="04AppointmentsFr3CheckInTheSameBookingTwice409"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Admin opens the job card" id="fad05683-7704-48cd-b55d-12747ca38735" timestamp="2026-12-22T13:05:54.010Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="responds within 2 s (NFR-1)" time="0.008" classname="05JobCardWorkflowFr4Fr7AdminOpensTheJobCard"/>
+    <testcase name="status 200" time="0.008" classname="05JobCardWorkflowFr4Fr7AdminOpensTheJobCard"/>
+    <testcase name="received, with a DVI checklist" time="0.008" classname="05JobCardWorkflowFr4Fr7AdminOpensTheJobCard"/>
+    <testcase name="server lists the allowed next moves" time="0.008" classname="05JobCardWorkflowFr4Fr7AdminOpensTheJobCard"/>
+    <testcase name="one audit entry so far" time="0.008" classname="05JobCardWorkflowFr4Fr7AdminOpensTheJobCard"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Skip straight to In Repair -> 409" id="86e99b84-f34c-4d57-9222-dd1e99ada5bf" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.008">
+    <testcase name="responds within 2 s (NFR-1)" time="0.008" classname="05JobCardWorkflowFr4Fr7SkipStraightToInRepair409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.008" classname="05JobCardWorkflowFr4Fr7SkipStraightToInRepair409"/>
+    <testcase name="status 409" time="0.008" classname="05JobCardWorkflowFr4Fr7SkipStraightToInRepair409"/>
+    <testcase name="error code INVALID_TRANSITION" time="0.008" classname="05JobCardWorkflowFr4Fr7SkipStraightToInRepair409"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Unknown status value -> 422" id="4b368036-a4da-4d3d-9b3a-77a30069ddd4" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="05JobCardWorkflowFr4Fr7UnknownStatusValue422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="05JobCardWorkflowFr4Fr7UnknownStatusValue422"/>
+    <testcase name="status 422" time="0.003" classname="05JobCardWorkflowFr4Fr7UnknownStatusValue422"/>
+    <testcase name="error code VALIDATION_ERROR" time="0.003" classname="05JobCardWorkflowFr4Fr7UnknownStatusValue422"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Assign the mechanic (FR-7.1)" id="fa5dd64a-4db5-4966-8129-283b02da6072" timestamp="2026-12-22T13:05:54.010Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="responds within 2 s (NFR-1)" time="0.016" classname="05JobCardWorkflowFr4Fr7AssignTheMechanicFr71"/>
+    <testcase name="status 200" time="0.016" classname="05JobCardWorkflowFr4Fr7AssignTheMechanicFr71"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Customer tries to move their own job -> 403" id="420a8a1e-9876-426b-89b3-dd55ff30d9d2" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="05JobCardWorkflowFr4Fr7CustomerTriesToMoveTheirOwnJob403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="05JobCardWorkflowFr4Fr7CustomerTriesToMoveTheirOwnJob403"/>
+    <testcase name="status 403" time="0.003" classname="05JobCardWorkflowFr4Fr7CustomerTriesToMoveTheirOwnJob403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="05JobCardWorkflowFr4Fr7CustomerTriesToMoveTheirOwnJob403"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Mechanic records the diagnosis" id="d384b313-08ac-48b8-a75d-91fc173437c0" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.020">
+    <testcase name="responds within 2 s (NFR-1)" time="0.020" classname="05JobCardWorkflowFr4Fr7MechanicRecordsTheDiagnosis"/>
+    <testcase name="status 200" time="0.020" classname="05JobCardWorkflowFr4Fr7MechanicRecordsTheDiagnosis"/>
+    <testcase name="now Diagnosed" time="0.020" classname="05JobCardWorkflowFr4Fr7MechanicRecordsTheDiagnosis"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Admin sets Estimate Sent by hand -> 409" id="5c612046-1677-4a64-94a1-c101aa8a0957" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="responds within 2 s (NFR-1)" time="0.005" classname="05JobCardWorkflowFr4Fr7AdminSetsEstimateSentByHand409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.005" classname="05JobCardWorkflowFr4Fr7AdminSetsEstimateSentByHand409"/>
+    <testcase name="status 409" time="0.005" classname="05JobCardWorkflowFr4Fr7AdminSetsEstimateSentByHand409"/>
+    <testcase name="error code ESTIMATE_DRIVEN" time="0.005" classname="05JobCardWorkflowFr4Fr7AdminSetsEstimateSentByHand409"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Customer tracks their job (FR-5.3)" id="40051680-ddf4-4ecb-9147-0830189a9af1" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.007">
+    <testcase name="responds within 2 s (NFR-1)" time="0.007" classname="05JobCardWorkflowFr4Fr7CustomerTracksTheirJobFr53"/>
+    <testcase name="status 200" time="0.007" classname="05JobCardWorkflowFr4Fr7CustomerTracksTheirJobFr53"/>
+    <testcase name="sees Diagnosed" time="0.007" classname="05JobCardWorkflowFr4Fr7CustomerTracksTheirJobFr53"/>
+    <testcase name="cannot move it" time="0.007" classname="05JobCardWorkflowFr4Fr7CustomerTracksTheirJobFr53"/>
+  </testsuite>
+  <testsuite name="05 Job card workflow (FR-4, FR-7) / Another customer reads this job -> 404" id="e2062478-dd45-45c6-bf49-369363fe8a36" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="05JobCardWorkflowFr4Fr7AnotherCustomerReadsThisJob404"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="05JobCardWorkflowFr4Fr7AnotherCustomerReadsThisJob404"/>
+    <testcase name="status 404" time="0.003" classname="05JobCardWorkflowFr4Fr7AnotherCustomerReadsThisJob404"/>
+    <testcase name="error code NOT_FOUND" time="0.003" classname="05JobCardWorkflowFr4Fr7AnotherCustomerReadsThisJob404"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Labour line without a rate -> 422" id="3d518798-0ce5-4722-949e-fbb3bae53541" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="06EstimatesAmpApprovalFr6LabourLineWithoutARate422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="06EstimatesAmpApprovalFr6LabourLineWithoutARate422"/>
+    <testcase name="status 422" time="0.004" classname="06EstimatesAmpApprovalFr6LabourLineWithoutARate422"/>
+    <testcase name="points at the exact line field" time="0.004" classname="06EstimatesAmpApprovalFr6LabourLineWithoutARate422"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Mechanic drafts the estimate -> 201" id="27a8b2a7-fad1-4eb6-b3be-d916e65ffebc" timestamp="2026-12-22T13:05:54.010Z" tests="6" failures="0" errors="0" time="0.018">
+    <testcase name="responds within 2 s (NFR-1)" time="0.018" classname="06EstimatesAmpApprovalFr6MechanicDraftsTheEstimate201"/>
+    <testcase name="status 201" time="0.018" classname="06EstimatesAmpApprovalFr6MechanicDraftsTheEstimate201"/>
+    <testcase name="starts as a draft" time="0.018" classname="06EstimatesAmpApprovalFr6MechanicDraftsTheEstimate201"/>
+    <testcase name="labour subtotal = 1.5 x 40 + 35" time="0.018" classname="06EstimatesAmpApprovalFr6MechanicDraftsTheEstimate201"/>
+    <testcase name="tax = subtotal x tax rate" time="0.018" classname="06EstimatesAmpApprovalFr6MechanicDraftsTheEstimate201"/>
+    <testcase name="total = subtotal + tax" time="0.018" classname="06EstimatesAmpApprovalFr6MechanicDraftsTheEstimate201"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Customer cannot see the draft yet" id="eecd2ca9-7de4-462e-aa4c-9b7850ec6c2e" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="responds within 2 s (NFR-1)" time="0.005" classname="06EstimatesAmpApprovalFr6CustomerCannotSeeTheDraftYet"/>
+    <testcase name="status 200" time="0.005" classname="06EstimatesAmpApprovalFr6CustomerCannotSeeTheDraftYet"/>
+    <testcase name="drafts are hidden" time="0.005" classname="06EstimatesAmpApprovalFr6CustomerCannotSeeTheDraftYet"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Mechanic sends the estimate (FR-6.2)" id="41cf9a46-3296-44c3-8136-cf9f42ad32fc" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.038">
+    <testcase name="responds within 2 s (NFR-1)" time="0.038" classname="06EstimatesAmpApprovalFr6MechanicSendsTheEstimateFr62"/>
+    <testcase name="status 200" time="0.038" classname="06EstimatesAmpApprovalFr6MechanicSendsTheEstimateFr62"/>
+    <testcase name="marked sent" time="0.038" classname="06EstimatesAmpApprovalFr6MechanicSendsTheEstimateFr62"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Mechanic approves on the customer’s behalf -> 403" id="eda9d178-a3db-4f5f-8030-b8ab65e81643" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="06EstimatesAmpApprovalFr6MechanicApprovesOnTheCustomersBehalf403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="06EstimatesAmpApprovalFr6MechanicApprovesOnTheCustomersBehalf403"/>
+    <testcase name="status 403" time="0.004" classname="06EstimatesAmpApprovalFr6MechanicApprovesOnTheCustomersBehalf403"/>
+    <testcase name="error code FORBIDDEN" time="0.004" classname="06EstimatesAmpApprovalFr6MechanicApprovesOnTheCustomersBehalf403"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Reject without a reason -> 422" id="7a01025a-e838-46e2-92e0-acdfdccc4998" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="responds within 2 s (NFR-1)" time="0.008" classname="06EstimatesAmpApprovalFr6RejectWithoutAReason422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.008" classname="06EstimatesAmpApprovalFr6RejectWithoutAReason422"/>
+    <testcase name="status 422" time="0.008" classname="06EstimatesAmpApprovalFr6RejectWithoutAReason422"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Customer approves the estimate (FR-6.3)" id="64a471b7-64c8-4564-afa7-f42dd6132341" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.043">
+    <testcase name="responds within 2 s (NFR-1)" time="0.043" classname="06EstimatesAmpApprovalFr6CustomerApprovesTheEstimateFr63"/>
+    <testcase name="status 200" time="0.043" classname="06EstimatesAmpApprovalFr6CustomerApprovesTheEstimateFr63"/>
+    <testcase name="approved" time="0.043" classname="06EstimatesAmpApprovalFr6CustomerApprovesTheEstimateFr63"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Edit an approved estimate -> 409" id="957c6098-5344-469e-be50-35b1a0ab1b10" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="responds within 2 s (NFR-1)" time="0.007" classname="06EstimatesAmpApprovalFr6EditAnApprovedEstimate409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.007" classname="06EstimatesAmpApprovalFr6EditAnApprovedEstimate409"/>
+    <testcase name="status 409" time="0.007" classname="06EstimatesAmpApprovalFr6EditAnApprovedEstimate409"/>
+  </testsuite>
+  <testsuite name="06 Estimates &amp; approval (FR-6) / Approval moved the job to Approved" id="a355abc9-39bf-40c1-bfb5-81f596447e70" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.007">
+    <testcase name="responds within 2 s (NFR-1)" time="0.007" classname="06EstimatesAmpApprovalFr6ApprovalMovedTheJobToApproved"/>
+    <testcase name="status 200" time="0.007" classname="06EstimatesAmpApprovalFr6ApprovalMovedTheJobToApproved"/>
+    <testcase name="job is Approved" time="0.007" classname="06EstimatesAmpApprovalFr6ApprovalMovedTheJobToApproved"/>
+    <testcase name="audit log shows the customer approved" time="0.007" classname="06EstimatesAmpApprovalFr6ApprovalMovedTheJobToApproved"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Mechanic moves the job to in_repair" id="15787009-48f0-4b11-80de-13fbe246dea7" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.026">
+    <testcase name="responds within 2 s (NFR-1)" time="0.026" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToInRepair"/>
+    <testcase name="status 200" time="0.026" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToInRepair"/>
+    <testcase name="now in_repair" time="0.026" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToInRepair"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Mechanic moves the job to quality_check" id="5e599ca7-68bb-4d6e-908a-41b83ceff197" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.022">
+    <testcase name="responds within 2 s (NFR-1)" time="0.022" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToQualityCheck"/>
+    <testcase name="status 200" time="0.022" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToQualityCheck"/>
+    <testcase name="now quality_check" time="0.022" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToQualityCheck"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Mechanic moves the job to ready_for_pickup" id="0617f820-969d-4b0c-8d44-8589e40f5104" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.029">
+    <testcase name="responds within 2 s (NFR-1)" time="0.029" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToReadyForPickup"/>
+    <testcase name="status 200" time="0.029" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToReadyForPickup"/>
+    <testcase name="now ready_for_pickup" time="0.029" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicMovesTheJobToReadyForPickup"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Mechanic tries to close the job -> 403" id="cb4b7792-fcbe-458a-b3df-aa4e89462b80" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicTriesToCloseTheJob403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicTriesToCloseTheJob403"/>
+    <testcase name="status 403" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicTriesToCloseTheJob403"/>
+    <testcase name="error code FORBIDDEN" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9MechanicTriesToCloseTheJob403"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Admin delivers and closes the job" id="99eb74ce-db20-4944-a7ff-e62cca0ae663" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.026">
+    <testcase name="responds within 2 s (NFR-1)" time="0.026" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminDeliversAndClosesTheJob"/>
+    <testcase name="status 200" time="0.026" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminDeliversAndClosesTheJob"/>
+    <testcase name="closed" time="0.026" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminDeliversAndClosesTheJob"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Customer sees the invoice on their job" id="1e68e05d-e696-4990-b7bf-5effb4e0163a" timestamp="2026-12-22T13:05:54.010Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="responds within 2 s (NFR-1)" time="0.007" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerSeesTheInvoiceOnTheirJob"/>
+    <testcase name="status 200" time="0.007" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerSeesTheInvoiceOnTheirJob"/>
+    <testcase name="invoice generated on close" time="0.007" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerSeesTheInvoiceOnTheirJob"/>
+    <testcase name="total matches the approved estimate" time="0.007" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerSeesTheInvoiceOnTheirJob"/>
+    <testcase name="unpaid" time="0.007" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerSeesTheInvoiceOnTheirJob"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Customer downloads the PDF (FR-9.1)" id="e287a20f-4174-4fee-a6fc-5d0ad9067b1b" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.021">
+    <testcase name="responds within 2 s (NFR-1)" time="0.021" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerDownloadsThePdfFr91"/>
+    <testcase name="status 200" time="0.021" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerDownloadsThePdfFr91"/>
+    <testcase name="is a PDF attachment" time="0.021" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerDownloadsThePdfFr91"/>
+    <testcase name="file starts with %PDF" time="0.021" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerDownloadsThePdfFr91"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Another customer downloads it -> 404" id="3701f4b5-580e-46b6-8114-47a9d4f5de81" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerDownloadsIt404"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerDownloadsIt404"/>
+    <testcase name="status 404" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerDownloadsIt404"/>
+    <testcase name="error code NOT_FOUND" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerDownloadsIt404"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Customer records their own payment -> 403" id="d2fdb948-25ce-4a37-a85f-7ff61c5423ea" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerRecordsTheirOwnPayment403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerRecordsTheirOwnPayment403"/>
+    <testcase name="status 403" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerRecordsTheirOwnPayment403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerRecordsTheirOwnPayment403"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Payment of zero -> 422" id="0587312c-91f2-4e43-abb4-efb799ae15df" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentOfZero422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentOfZero422"/>
+    <testcase name="status 422" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentOfZero422"/>
+    <testcase name="fields.amount" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentOfZero422"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Payment above the balance -> 422" id="544468f0-6264-42ea-871f-34813e35281c" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="responds within 2 s (NFR-1)" time="0.005" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentAboveTheBalance422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.005" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentAboveTheBalance422"/>
+    <testcase name="status 422" time="0.005" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentAboveTheBalance422"/>
+    <testcase name="explains the overpayment" time="0.005" classname="07RepairInvoiceAmpPaymentFr4Fr9PaymentAboveTheBalance422"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Partial payment by card" id="1fd73538-1704-4057-8210-62139a3ec622" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.027">
+    <testcase name="responds within 2 s (NFR-1)" time="0.027" classname="07RepairInvoiceAmpPaymentFr4Fr9PartialPaymentByCard"/>
+    <testcase name="status 200" time="0.027" classname="07RepairInvoiceAmpPaymentFr4Fr9PartialPaymentByCard"/>
+    <testcase name="partially paid" time="0.027" classname="07RepairInvoiceAmpPaymentFr4Fr9PartialPaymentByCard"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Online payment mode" id="9c28727d-82b1-484c-86f6-ccb41102f139" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlinePaymentMode"/>
+    <testcase name="status 200" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlinePaymentMode"/>
+    <testcase name="demo mode without Stripe keys" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlinePaymentMode"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Admin cannot pay online for a customer -> 403" id="46fd481c-dd32-4da0-99ca-77f147e60438" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminCannotPayOnlineForACustomer403"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminCannotPayOnlineForACustomer403"/>
+    <testcase name="status 403" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminCannotPayOnlineForACustomer403"/>
+    <testcase name="error code FORBIDDEN" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9AdminCannotPayOnlineForACustomer403"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Another customer cannot check out this invoice -> 404" id="bdc7373b-2d49-443a-8e45-f6ed7b16620d" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerCannotCheckOutThisInvoice404"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerCannotCheckOutThisInvoice404"/>
+    <testcase name="status 404" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerCannotCheckOutThisInvoice404"/>
+    <testcase name="error code NOT_FOUND" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9AnotherCustomerCannotCheckOutThisInvoice404"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Online amount above the balance -> 422" id="d047bff5-979c-4c25-a1ad-2414f3c896af" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlineAmountAboveTheBalance422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlineAmountAboveTheBalance422"/>
+    <testcase name="status 422" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlineAmountAboveTheBalance422"/>
+    <testcase name="explains the limit" time="0.004" classname="07RepairInvoiceAmpPaymentFr4Fr9OnlineAmountAboveTheBalance422"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Customer starts an online checkout" id="2b86a97d-02e5-456c-9c47-57179f4bc194" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerStartsAnOnlineCheckout"/>
+    <testcase name="status 200" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerStartsAnOnlineCheckout"/>
+    <testcase name="amount confirmed by the server" time="0.003" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerStartsAnOnlineCheckout"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Customer pays part online (demo mode)" id="98e2fb1c-99a5-4507-9874-88b4aa0cc7c1" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.030">
+    <testcase name="responds within 2 s (NFR-1)" time="0.030" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerPaysPartOnlineDemoMode"/>
+    <testcase name="status 200" time="0.030" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerPaysPartOnlineDemoMode"/>
+    <testcase name="recorded as an online card payment" time="0.030" classname="07RepairInvoiceAmpPaymentFr4Fr9CustomerPaysPartOnlineDemoMode"/>
+  </testsuite>
+  <testsuite name="07 Repair, invoice &amp; payment (FR-4, FR-9) / Final payment settles the invoice" id="50d03072-279b-4b95-9489-edf01410f94f" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.015">
+    <testcase name="responds within 2 s (NFR-1)" time="0.015" classname="07RepairInvoiceAmpPaymentFr4Fr9FinalPaymentSettlesTheInvoice"/>
+    <testcase name="status 200" time="0.015" classname="07RepairInvoiceAmpPaymentFr4Fr9FinalPaymentSettlesTheInvoice"/>
+    <testcase name="paid with zero balance" time="0.015" classname="07RepairInvoiceAmpPaymentFr4Fr9FinalPaymentSettlesTheInvoice"/>
+  </testsuite>
+  <testsuite name="08 Feedback &amp; notifications (FR-10, FR-11) / Rating out of range -> 422" id="e6d33c31-d243-495b-b0d4-865fe2ac30b3" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="08FeedbackAmpNotificationsFr10Fr11RatingOutOfRange422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.003" classname="08FeedbackAmpNotificationsFr10Fr11RatingOutOfRange422"/>
+    <testcase name="status 422" time="0.003" classname="08FeedbackAmpNotificationsFr10Fr11RatingOutOfRange422"/>
+    <testcase name="fields.rating" time="0.003" classname="08FeedbackAmpNotificationsFr10Fr11RatingOutOfRange422"/>
+  </testsuite>
+  <testsuite name="08 Feedback &amp; notifications (FR-10, FR-11) / Customer rates the job -> 201" id="b268c746-7401-41f8-9d73-cbeb0ca18cb5" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.022">
+    <testcase name="responds within 2 s (NFR-1)" time="0.022" classname="08FeedbackAmpNotificationsFr10Fr11CustomerRatesTheJob201"/>
+    <testcase name="status 201" time="0.022" classname="08FeedbackAmpNotificationsFr10Fr11CustomerRatesTheJob201"/>
+    <testcase name="stored rating" time="0.022" classname="08FeedbackAmpNotificationsFr10Fr11CustomerRatesTheJob201"/>
+  </testsuite>
+  <testsuite name="08 Feedback &amp; notifications (FR-10, FR-11) / Rate the same job again -> 409" id="84bc9f91-5fcf-4035-a266-238aa5fb58a1" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="responds within 2 s (NFR-1)" time="0.005" classname="08FeedbackAmpNotificationsFr10Fr11RateTheSameJobAgain409"/>
+    <testcase name="error envelope has message, code and requestId" time="0.005" classname="08FeedbackAmpNotificationsFr10Fr11RateTheSameJobAgain409"/>
+    <testcase name="status 409" time="0.005" classname="08FeedbackAmpNotificationsFr10Fr11RateTheSameJobAgain409"/>
+    <testcase name="error code DUPLICATE" time="0.005" classname="08FeedbackAmpNotificationsFr10Fr11RateTheSameJobAgain409"/>
+  </testsuite>
+  <testsuite name="08 Feedback &amp; notifications (FR-10, FR-11) / Customer notifications" id="10632d4f-4578-40a0-a2e0-bc393cf0c9c8" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.006">
+    <testcase name="responds within 2 s (NFR-1)" time="0.006" classname="08FeedbackAmpNotificationsFr10Fr11CustomerNotifications"/>
+    <testcase name="status 200" time="0.006" classname="08FeedbackAmpNotificationsFr10Fr11CustomerNotifications"/>
+    <testcase name="was told about the estimate and pickup" time="0.006" classname="08FeedbackAmpNotificationsFr10Fr11CustomerNotifications"/>
+    <testcase name="has unread items" time="0.006" classname="08FeedbackAmpNotificationsFr10Fr11CustomerNotifications"/>
+  </testsuite>
+  <testsuite name="08 Feedback &amp; notifications (FR-10, FR-11) / Mark all as read" id="c0c76ad8-c1a0-4a26-8f38-49e16c3ce99f" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="responds within 2 s (NFR-1)" time="0.011" classname="08FeedbackAmpNotificationsFr10Fr11MarkAllAsRead"/>
+    <testcase name="status 200" time="0.011" classname="08FeedbackAmpNotificationsFr10Fr11MarkAllAsRead"/>
+    <testcase name="nothing unread" time="0.011" classname="08FeedbackAmpNotificationsFr10Fr11MarkAllAsRead"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / Unknown route -> JSON 404" id="af2b6f9b-8125-46c2-b5ea-10483fda7d39" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="09EdgeCasesAmpSignOutUnknownRouteJson404"/>
+    <testcase name="error envelope has message, code and requestId" time="0.002" classname="09EdgeCasesAmpSignOutUnknownRouteJson404"/>
+    <testcase name="status 404" time="0.002" classname="09EdgeCasesAmpSignOutUnknownRouteJson404"/>
+    <testcase name="error code ROUTE_NOT_FOUND" time="0.002" classname="09EdgeCasesAmpSignOutUnknownRouteJson404"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / Malformed JSON -> 400" id="a09274c8-18b2-459e-a6fa-c0c592a760b7" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="09EdgeCasesAmpSignOutMalformedJson400"/>
+    <testcase name="error envelope has message, code and requestId" time="0.002" classname="09EdgeCasesAmpSignOutMalformedJson400"/>
+    <testcase name="status 400" time="0.002" classname="09EdgeCasesAmpSignOutMalformedJson400"/>
+    <testcase name="explains the problem" time="0.002" classname="09EdgeCasesAmpSignOutMalformedJson400"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / Page size over the cap -> 422" id="18ede424-352e-4623-9f66-f1d4d7973fc2" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="responds within 2 s (NFR-1)" time="0.004" classname="09EdgeCasesAmpSignOutPageSizeOverTheCap422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.004" classname="09EdgeCasesAmpSignOutPageSizeOverTheCap422"/>
+    <testcase name="status 422" time="0.004" classname="09EdgeCasesAmpSignOutPageSizeOverTheCap422"/>
+    <testcase name="fields.limit" time="0.004" classname="09EdgeCasesAmpSignOutPageSizeOverTheCap422"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / NoSQL operator injection in login -> 422" id="22e29597-4b22-4354-b25b-82d3607e88e9" timestamp="2026-12-22T13:05:54.010Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="09EdgeCasesAmpSignOutNoSqlOperatorInjectionInLogin422"/>
+    <testcase name="error envelope has message, code and requestId" time="0.002" classname="09EdgeCasesAmpSignOutNoSqlOperatorInjectionInLogin422"/>
+    <testcase name="status 422 (operators stripped, then rejected)" time="0.002" classname="09EdgeCasesAmpSignOutNoSqlOperatorInjectionInLogin422"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / Security headers present" id="397ce1bc-bd02-4f43-a83e-dfbe0b2edcc8" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="09EdgeCasesAmpSignOutSecurityHeadersPresent"/>
+    <testcase name="nosniff" time="0.002" classname="09EdgeCasesAmpSignOutSecurityHeadersPresent"/>
+    <testcase name="no X-Powered-By" time="0.002" classname="09EdgeCasesAmpSignOutSecurityHeadersPresent"/>
+    <testcase name="request id echoed" time="0.002" classname="09EdgeCasesAmpSignOutSecurityHeadersPresent"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / Sign out the new customer (FR-1.6)" id="0c3883c6-1600-458b-bfaf-e5813140c9f4" timestamp="2026-12-22T13:05:54.010Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="responds within 2 s (NFR-1)" time="0.003" classname="09EdgeCasesAmpSignOutSignOutTheNewCustomerFr16"/>
+    <testcase name="status 200" time="0.003" classname="09EdgeCasesAmpSignOutSignOutTheNewCustomerFr16"/>
+  </testsuite>
+  <testsuite name="09 Edge cases &amp; sign-out / Old token after logout -> 401" id="8245d94f-bc66-4251-97ad-f6806c64ca88" timestamp="2026-12-22T13:05:54.010Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="responds within 2 s (NFR-1)" time="0.002" classname="09EdgeCasesAmpSignOutOldTokenAfterLogout401"/>
+    <testcase name="error envelope has message, code and requestId" time="0.002" classname="09EdgeCasesAmpSignOutOldTokenAfterLogout401"/>
+    <testcase name="status 401" time="0.002" classname="09EdgeCasesAmpSignOutOldTokenAfterLogout401"/>
+    <testcase name="error code TOKEN_REVOKED" time="0.002" classname="09EdgeCasesAmpSignOutOldTokenAfterLogout401"/>
+  </testsuite>
+</testsuites>

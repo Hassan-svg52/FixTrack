@@ -366,10 +366,10 @@ In the end-to-end browser check, a customer approving an estimate moved the admi
 Full guide, results and coverage notes: **[docs/testing/TESTING.md](docs/testing/TESTING.md)**.
 
 ```bash
-npm test                 # 459 Vitest tests (server unit + integration, client unit + component)
+npm test                 # 502 Vitest tests (server unit + integration, client unit + component)
 npm run test:coverage    # same, with coverage thresholds
-npm run test:api         # Postman collection (79 requests, 293 assertions) via Newman
-npm run test:e2e         # Playwright, 21 tests across customer, mechanic and admin
+npm run test:api         # Postman collection (85 requests, 314 assertions) via Newman
+npm run test:e2e         # Playwright, 23 tests across customer, mechanic and admin
 ```
 
 Nothing touches your data:

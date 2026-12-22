@@ -7063,9 +7063,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-09-21T14:24:18.705Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -7073,9 +7073,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-12-20T14:24:18.705Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -8956,9 +8956,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-11-21T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -8966,9 +8966,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-12-20T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -9076,9 +9076,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-11-21T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -9086,9 +9086,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-12-20T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -9260,9 +9260,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-11-21T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -9270,9 +9270,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-12-20T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           }
         ],
@@ -9366,9 +9366,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-11-21T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -9376,9 +9376,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-12-20T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           }
         ],
@@ -9472,9 +9472,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-11-21T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {
@@ -9482,9 +9482,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": "2026-12-20T14:24:18.706Z",
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Optional. Defaults to a rolling window relative to the time of the request."
             }
           },
           {

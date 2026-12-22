@@ -82,10 +82,11 @@ try {
         collection: join(root, 'postman', 'FixTrack.postman_collection.json'),
         environment: join(root, 'postman', 'FixTrack.local.postman_environment.json'),
         envVar: [{ key: 'baseUrl', value: baseUrl }],
-        reporters: ['cli', 'junit', 'json'],
+        reporters: ['cli', 'junit', 'json', 'htmlextra'],
         reporter: {
           junit: { export: join(reportDir, 'junit.xml') },
           json: { export: join(reportDir, 'summary.json') },
+          htmlextra: { export: join(reportDir, 'report.html'), title: 'FixTrack API — Newman run', browserTitle: 'FixTrack API tests' },
         },
         timeoutRequest: 15_000,
       },

@@ -19,7 +19,7 @@ interface Row {
 }
 
 let seq = 0;
-const newRow = (type: Row['type']): Row => ({ key: ++seq, type, description: '', partId: '', qty: '1', unitPrice: type === 'labor' ? '65' : '' });
+const newRow = (type: Row['type']): Row => ({ key: ++seq, type, description: '', partId: '', qty: '1', unitPrice: type === 'labor' ? '2500' : '' });
 
 /** FR-6.1 / FR-6.5 — build or revise a line-itemised labour + parts estimate. */
 export function EstimateEditor({ open, onClose, jobId, kind, estimate }: { open: boolean; onClose: () => void; jobId: string; kind: 'primary' | 'addon'; estimate?: Estimate }) {
