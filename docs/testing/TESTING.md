@@ -151,7 +151,7 @@ To try a call in Swagger UI:
 
 | File | Purpose |
 |---|---|
-| `postman/FixTrack.postman_collection.json` | 79 requests in 10 folders, with tests on every request |
+| `postman/FixTrack.postman_collection.json` | 85 requests in 10 folders, with tests on every request |
 | `postman/FixTrack.local.postman_environment.json` | `baseUrl = http://localhost:5055` (your running dev stack) |
 | `postman/FixTrack.sandbox.postman_environment.json` | `baseUrl = http://localhost:5099` (the disposable `api:sandbox`) |
 | `postman/build-collection.mjs` | Generator; run `npm run postman:build` after changing it |
