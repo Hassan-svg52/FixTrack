@@ -1,0 +1,47 @@
+{
+  "name": "fixtrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FixTrack \u2014 Smart Garage Management & Real-Time Vehicle Service Tracking System",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm:dev -w server\" \"npm:dev -w client\"",
+    "dev:memory": "concurrently -n server,client -c blue,green \"npm:dev:memory -w server\" \"npm:dev -w client\"",
+    "app": "concurrently -k -n redis,server,client -c red,blue,green \"node scripts/redis.mjs\" \"node scripts/keep-running.mjs server \\\"npm run app -w server\\\"\" \"node scripts/wait-for-api.mjs && node scripts/keep-running.mjs client \\\"npm run dev -w client -- --strictPort\\\" --first-run-args --open\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client && tsc -p e2e/tsconfig.json",
+    "lint": "npm run lint -w server && npm run lint -w client",
+    "test": "npm run test -w server && npm run test -w client",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "services:up": "docker compose up -d",
+    "services:down": "docker compose down",
+    "postman:build": "node postman/build-collection.mjs",
+    "test:api": "node scripts/run-postman.mjs",
+    "api:sandbox": "node scripts/api-sandbox.mjs",
+    "test:unit": "npm run test:unit -w server && npm run test -w client",
+    "test:integration": "npm run test:integration -w server",
+    "test:coverage": "npm run test:coverage -w server && npm run test:coverage -w client",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report reports/e2e/html",
+    "test:all": "npm run test:coverage && npm run test:api && npm run test:e2e"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "downloadDir": "node_modules/.cache/mongodb-memory-server"
+    }
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.2.5",
+    "newman": "^6.2.3"
+  }
+}

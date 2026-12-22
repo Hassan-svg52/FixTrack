@@ -1,0 +1,185 @@
+name: CI
+
+# Every push and pull request runs the full quality gate. Deployment (last job)
+# only runs on main, only after every check has passed, and only if the deploy
+# hook secrets are configured.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+  CI: 'true'
+  # Throwaway value so the build and tests never need a real secret.
+  JWT_SECRET: ci-only-secret-not-used-anywhere-real-0123456789
+
+jobs:
+  quality:
+    name: Lint, typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lint (server + client)
+        run: npm run lint
+      - name: Typecheck (server, client, tests, e2e)
+        run: npm run typecheck
+      - name: Build (server + client)
+        run: npm run build
+      - name: Check the committed OpenAPI spec is current
+        run: |
+          npm run openapi -w server
+          git diff --exit-code docs/api/openapi.json || (echo "::error::docs/api/openapi.json is stale. Run 'npm run openapi -w server' and commit it." && exit 1)
+      - name: Check the committed Postman collection is current
+        run: |
+          npm run postman:build
+          git diff --exit-code postman/ || (echo "::error::Postman files are stale. Run 'npm run postman:build' and commit them." && exit 1)
+
+  server-tests:
+    name: Server unit + integration tests (coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Cache the in-memory MongoDB binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+      - run: npm ci
+      - name: Unit tests
+        run: npm run test:unit -w server
+      - name: Unit + integration tests with coverage (thresholds enforced)
+        run: npm run test:coverage -w server
+      - name: Coverage summary
+        if: always()
+        run: node scripts/coverage-summary.mjs server/coverage/coverage-summary.json "Server coverage" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-coverage
+          path: |
+            server/coverage/
+            server/reports/junit.xml
+          retention-days: 14
+
+  client-tests:
+    name: Client unit + component tests (coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Vitest + React Testing Library with coverage (thresholds enforced)
+        run: npm run test:coverage -w client
+      - name: Coverage summary
+        if: always()
+        run: node scripts/coverage-summary.mjs client/coverage/coverage-summary.json "Client coverage" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: client-coverage
+          path: |
+            client/coverage/
+            client/reports/junit.xml
+          retention-days: 14
+
+  api-tests:
+    name: API tests (Postman collection via Newman)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Cache the in-memory MongoDB binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+      - run: npm ci
+      - name: Run the collection against an isolated API
+        run: npm run test:api
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postman-report
+          path: reports/postman/
+          retention-days: 14
+
+  e2e:
+    name: End-to-end tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Cache the in-memory MongoDB binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: reports/e2e/
+          retention-days: 14
+
+  deploy:
+    name: Deploy (main only, after all checks pass)
+    needs: [quality, server-tests, client-tests, api-tests, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Trigger Render (API) deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK_URL not set - skipping API deploy."; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Render deploy triggered."
+      - name: Trigger Vercel (web) deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "VERCEL_DEPLOY_HOOK_URL not set - skipping web deploy."; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Vercel deploy triggered."
+      - run: echo "All quality gates passed for ${{ github.sha }}." >> "$GITHUB_STEP_SUMMARY"
